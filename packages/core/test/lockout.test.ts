@@ -135,7 +135,8 @@ describe('account lockout', () => {
     // Assert
     const keys = [...storage.entries.keys()]
     expect(keys.filter((key) => key.startsWith('lockout:')).length).toBeGreaterThan(0)
-    expect(keys.join(' ')).not.toContain('ada')
+    // Random hashes can spell a short name such as "ada", but never hold an "@" or a ".".
+    expect(keys.join(' ')).not.toMatch(/ada@|example\.com/i)
     expect((await signIn(auth, 'ada@example.com', PASSWORD)).status).toBe(429)
   })
 

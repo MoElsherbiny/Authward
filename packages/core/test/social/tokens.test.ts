@@ -52,7 +52,8 @@ describe('provider tokens', () => {
     expect(httpRefresh.status).toBe(404)
     expect(body.accessToken).toMatch(/^at-/)
     expect(stored?.accessToken).not.toBe(body.accessToken)
-    expect(String(stored?.refreshToken)).not.toContain('rt-')
+    // The sealed form: a 12-byte IV, a dot, then the ciphertext. A plain token has no dot.
+    expect(stored?.refreshToken).toMatch(/^[\w-]{16}\.[\w-]+$/)
     expect(body.scopes).toContain('email')
   })
 

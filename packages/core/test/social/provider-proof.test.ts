@@ -50,7 +50,7 @@ describe('a sealed provider proof', () => {
     const opened = await openProviderProof(ctx, sealed)
 
     // Assert
-    expect(sealed).not.toContain('ada')
+    expect(sealed).not.toContain('ada@example.com')
     expect(opened.provider).toBe(provider)
     expect(opened.profile).toMatchObject({ id: '7', email: 'ada@example.com', raw: {} })
     expect(opened.tokens).toMatchObject({ accessToken: 'at-1', idToken: 'id-token', raw: {} })
