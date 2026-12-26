@@ -12,7 +12,14 @@
     "test": {
       "dependsOn": ["^build"],
       "outputs": [],
-      "env": ["POSTGRES_URL", "MYSQL_URL", "MSSQL_PASSWORD", "MSSQL_HOST", "MONGODB_URL"]
+      "env": [
+        "POSTGRES_URL",
+        "MYSQL_URL",
+        "MSSQL_PASSWORD",
+        "MSSQL_HOST",
+        "MONGODB_URL",
+        "REQUIRE_DATABASES"
+      ]
     },
     "@authward/angular-ui#test": {
       "dependsOn": ["build", "^build"],
