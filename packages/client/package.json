@@ -1,7 +1,6 @@
 {
   "name": "@authward/client",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Typed client for browsers and apps, with framework bindings.",
   "keywords": [
     "authward",

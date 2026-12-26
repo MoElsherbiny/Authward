@@ -1,7 +1,6 @@
 {
   "name": "@authward/astro",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Astro integration: an API route, middleware that puts the session in locals, and cookies for actions.",
   "keywords": [
     "authward",

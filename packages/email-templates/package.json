@@ -1,7 +1,6 @@
 {
   "name": "@authward/email-templates",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Email templates in English and Arabic, email senders and the callbacks that connect them to Authward.",
   "keywords": [
     "authward",

@@ -1,7 +1,6 @@
 {
   "name": "@authward/passkey",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Passkey (WebAuthn) sign-in for Authward, built on SimpleWebAuthn.",
   "keywords": [
     "authward",

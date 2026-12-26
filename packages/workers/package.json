@@ -1,7 +1,6 @@
 {
   "name": "@authward/workers",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Cloudflare Workers integration: D1 adapter, KV sessions, Durable Object storage and rate limits.",
   "keywords": [
     "authward",

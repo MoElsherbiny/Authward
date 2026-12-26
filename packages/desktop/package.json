@@ -1,7 +1,6 @@
 {
   "name": "@authward/desktop",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Electron and Tauri: system-browser sign-in with PKCE over a loopback or deep link, and tokens in the OS keychain.",
   "keywords": [
     "authward",

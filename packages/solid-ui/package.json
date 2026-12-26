@@ -1,7 +1,6 @@
 {
   "name": "@authward/solid-ui",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Ready-made, accessible Solid sign-in, account and organization screens for Authward, with themes, dark mode and right-to-left support. No compiler needed.",
   "keywords": [
     "authward",

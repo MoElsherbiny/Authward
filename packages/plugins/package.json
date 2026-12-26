@@ -1,7 +1,6 @@
 {
   "name": "@authward/plugins",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Official plugins: two-factor, trusted devices, risk checks, audit log and more.",
   "keywords": [
     "authward",

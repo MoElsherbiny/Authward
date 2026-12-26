@@ -1,7 +1,6 @@
 {
   "name": "@authward/elysia",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Elysia integration: a plugin that serves the auth routes, reads the session and guards routes.",
   "keywords": [
     "authward",

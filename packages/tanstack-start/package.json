@@ -1,7 +1,6 @@
 {
   "name": "@authward/tanstack-start",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "TanStack Start integration: server route handlers, session reads and cookies for server functions.",
   "keywords": [
     "authward",

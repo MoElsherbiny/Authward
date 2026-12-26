@@ -1,7 +1,6 @@
 {
   "name": "@authward/next",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Next.js App Router integration: route handlers, server sessions and cookies in Server Actions.",
   "keywords": [
     "authward",

@@ -1,7 +1,6 @@
 {
   "name": "@authward/koa",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Koa integration: route middleware, session middleware and a route guard.",
   "keywords": [
     "authward",
