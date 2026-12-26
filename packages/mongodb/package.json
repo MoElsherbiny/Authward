@@ -59,7 +59,7 @@
     "@authward/test-utils": "workspace:*",
     "@authward/tsconfig": "workspace:*",
     "@types/node": "26.6.12",
-    "mongodb": "7.10.1",
+    "mongodb": "8.0.0",
     "vitest": "5.1.2"
   }
 }
