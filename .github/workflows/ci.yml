@@ -70,7 +70,7 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: ${{ github.base_ref }}
-        run: pnpm changeset:status --since="origin/$BASE_REF"
+        run: node tooling/ci/changeset-status.mjs "origin/$BASE_REF"
 
   test:
     name: Tests (Node.js ${{ matrix.node }})

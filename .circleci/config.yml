@@ -130,7 +130,7 @@ jobs:
                 name: Every change has a changeset
                 command: |
                   git fetch origin main
-                  pnpm changeset:status --since=origin/main
+                  node tooling/ci/changeset-status.mjs origin/main
 
   typecheck:
     executor: node

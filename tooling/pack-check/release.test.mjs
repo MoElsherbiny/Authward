@@ -70,6 +70,14 @@ it('bootstraps idempotently, safely on Windows, and trusts only @authward/* pack
     })),
   ).toThrow(/Could not check @authward\/core/)
 })
+it('accepts a release without changesets, and still asks every other change for one', async () => {
+  const { isRelease } = await import('../ci/changeset-status.mjs')
+  expect(isRelease('0.0.0', '1.0.0', [])).toBe(true)
+  expect(isRelease('1.0.0', '1.0.0', [])).toBe(false)
+  expect(isRelease('1.0.0', '1.1.0', ['left-over.md'])).toBe(false)
+  for (const file of ['.circleci/config.yml', '.github/workflows/ci.yml'])
+    expect(readFileSync(new URL(file, root), 'utf8')).toContain('tooling/ci/changeset-status.mjs')
+})
 it('checks that every version it published resolves, before it says the release is done', () => {
   const workflow = readFileSync(new URL('.github/workflows/release.yml', root), 'utf8')
   const publish = workflow.split('\n  publish:')[1]
