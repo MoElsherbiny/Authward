@@ -198,7 +198,9 @@ jobs:
       TURBO_TELEMETRY_DISABLED: "1"
       # Throwaway passwords for containers that live for one job. They are not secrets.
       POSTGRES_URL: postgres://postgres:authward-ci@127.0.0.1:5432/authward
-      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward
+      # MySQL 8.4 sends its RSA key before a first password login without TLS, and mysql2 refuses
+      # the key by default. Accepting it is safe here: the server is on this machine's loopback.
+      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward?allowPublicKeyRetrieval=true
       MSSQL_PASSWORD: Authward-ci-2026
       MSSQL_HOST: 127.0.0.1
       MONGODB_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true

@@ -109,12 +109,15 @@ tables.
 
 2. Set the variables of the ones you started:
 
-   | Variable                        | Example local value                                               | Used by                               |
-   | ------------------------------- | ----------------------------------------------------------------- | ------------------------------------- |
-   | `POSTGRES_URL`                  | `postgres://postgres:authward-ci@127.0.0.1:5432/authward`         | `kysely`, `database-tests`            |
-   | `MYSQL_URL`                     | `mysql://root:authward-ci@127.0.0.1:3306/authward`                | `drizzle`, `kysely`, `database-tests` |
-   | `MSSQL_HOST` / `MSSQL_PASSWORD` | `127.0.0.1` / `Authward-ci-2026`                                  | `kysely`, `database-tests`            |
-   | `MONGODB_URL`                   | `mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true` | `mongodb`, `database-tests`           |
+   | Variable                        | Example local value                                                             | Used by                               |
+   | ------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------- |
+   | `POSTGRES_URL`                  | `postgres://postgres:authward-ci@127.0.0.1:5432/authward`                       | `kysely`, `database-tests`            |
+   | `MYSQL_URL`                     | `mysql://root:authward-ci@127.0.0.1:3306/authward?allowPublicKeyRetrieval=true` | `drizzle`, `kysely`, `database-tests` |
+   | `MSSQL_HOST` / `MSSQL_PASSWORD` | `127.0.0.1` / `Authward-ci-2026`                                                | `kysely`, `database-tests`            |
+   | `MONGODB_URL`                   | `mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true`               | `mongodb`, `database-tests`           |
+
+   MySQL needs `allowPublicKeyRetrieval=true` because the connection has no TLS. Use it only for a
+   throwaway server on your own machine, never for a real database.
 
 3. Run the suites one at a time, because they share the MySQL database:
 
