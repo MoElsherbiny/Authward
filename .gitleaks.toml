@@ -10,6 +10,7 @@ description = "Made-up secrets in test fixtures and CI database containers"
 condition = "AND"
 paths = [
   '''packages/[^/]+/test/''',
+  '''tooling/[^/]+/test/''',
   '''\.test\.''',
   '''^\.circleci/config\.yml$''',
   '''^\.github/workflows/ci\.yml$''',
@@ -21,6 +22,13 @@ regexes = [
   '''Authward-ci-2026''',
   '''kq3Vb8Lr2Xz9Pw4Nt7Hc1Jm6Yd5Fs0GaQ''',
   '''Zq8wE3rT6yU1iO4pA7sD0fG9hJ2kL5xC''',
+  '''Zq8vN3rT6yB1kW4mP7xC0hJ5dF2sL9gAeU3oI6tR8nV''',
+  '''Tr5Yb8Nq2Lw9Xc4Kd7Mz1Pf6Gh3Js0VaE''',
+  '''Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9Jj0Kk1L''',
+  '''42xEC\+ixf3L2lw==''',
+  '''cb69481e-8ff7-4039-93ec-0a2729a154a8''',
+  '''r3T8yU1iO6pA9sD2fG5hJ0kL4zX7cV1bN8mQ''',
+  '''q7Zr2mVx9LpK4tWc8NbH3sYd6FjG1uEa5RoTiXwM0''',
   # A PEM built at test time from a freshly generated key, not a stored key.
   '''\$\{b64\.match''',
 ]

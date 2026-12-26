@@ -30,14 +30,24 @@ export function assertSafePath(cwd: string, path: string): void {
 
 /** Refuse invalid paths before dependencies or other files change. */
 export function checkDestination(cwd: string, relativePath: string): void {
-  const target = resolve(cwd, relativePath)
-  assertSafePath(cwd, target)
+  const root = resolve(cwd)
+  const target = resolve(root, relativePath)
+  assertSafePath(root, target)
   let dir = target
-  while (dir !== resolve(cwd)) {
-    const stat = lstatSync(dir, { throwIfNoEntry: false })
+  while (dir !== root) {
+    let stat: ReturnType<typeof lstatSync>
+    try {
+      stat = lstatSync(dir, { throwIfNoEntry: false })
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOTDIR')
+        throw new CliError(`Cannot create ${relativePath}. Check the project layout.`)
+      throw error
+    }
     if (stat && !(dir === target ? stat.isFile() : stat.isDirectory()))
       throw new CliError(`Cannot create ${relativePath}. Check the project layout.`)
-    dir = dirname(dir)
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
   }
 }
 

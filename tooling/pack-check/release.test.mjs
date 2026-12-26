@@ -31,9 +31,21 @@ it('bootstraps idempotently, safely on Windows, and trusts only @authward/* pack
   expect(commands.every((line) => line.includes(' @authward/'))).toBe(true)
   expect(commands.some((line) => line.includes(' authward '))).toBe(false)
 
-  const winSpec = npmSpawnSpec(['publish', '--tag', 'bootstrap'], 'C:\\Users\\With Space\\tmp')
+  const winSpec = npmSpawnSpec(
+    ['publish', '--tag', 'bootstrap'],
+    'C:\\Users\\With Space\\tmp',
+    'win32',
+  )
+  expect(winSpec.command).toBe('cmd.exe')
   expect(winSpec.args.slice(0, 4)).toEqual(['/d', '/s', '/c', 'npm'])
   expect(winSpec.cwd).toBe('C:\\Users\\With Space\\tmp')
+
+  const posixSpec = npmSpawnSpec(['publish', '--tag', 'bootstrap'], '/tmp/with space', 'linux')
+  expect(posixSpec).toEqual({
+    command: 'npm',
+    args: ['publish', '--tag', 'bootstrap'],
+    cwd: '/tmp/with space',
+  })
 
   expect(
     lookupExisting('@authward/core', () => ({ status: 0, stdout: '1.0.0\n', stderr: '' })),
