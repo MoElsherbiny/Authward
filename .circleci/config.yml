@@ -79,6 +79,7 @@ commands:
 jobs:
   build:
     executor: node
+    resource_class: large
     steps:
       - setup
       - run:
@@ -412,7 +413,7 @@ workflows:
   ci:
     when:
       not:
-        equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+        equal: [schedule, << pipeline.trigger.type >>]
     jobs:
       - build
       - lint
@@ -443,7 +444,7 @@ workflows:
   # Project Settings > Triggers; see RELEASING.md.
   nightly:
     when:
-      equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+      equal: [schedule, << pipeline.trigger.type >>]
     jobs:
       - secret-scan
       - dependency-audit

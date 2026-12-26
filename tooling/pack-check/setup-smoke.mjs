@@ -229,12 +229,12 @@ export async function checkSetup(root) {
       await checkCase(test, root, postgres).catch((error) => failures.push(error.message))
   }
   try {
-    const workers = Math.min(8, Math.max(2, availableParallelism() - 1))
+    const workers = Math.min(4, Math.max(2, availableParallelism() - 1))
     await Promise.all(Array.from({ length: workers }, worker))
-    await checkTypes(root).catch((error) => failures.push(error.message))
   } finally {
     await postgres.stop()
   }
+  await checkTypes(root).catch((error) => failures.push(error.message))
   if (failures.length > 0) throw new Error(`Generated setups failed:\n\n${failures.join('\n\n')}`)
   const ran = CASES.filter((test) => test.run).length
   process.stdout.write(
