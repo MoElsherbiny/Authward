@@ -59,7 +59,7 @@
     "@authward/core": "workspace:*",
     "@authward/test-utils": "workspace:*",
     "@authward/tsconfig": "workspace:*",
-    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite": "0.6.4",
     "@types/node": "26.6.12",
     "@types/pg": "^8.23.1",
     "kysely": "0.29.10",
