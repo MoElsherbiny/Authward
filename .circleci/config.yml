@@ -134,12 +134,13 @@ jobs:
 
   typecheck:
     executor: node
+    resource_class: large
     steps:
       - setup
       - attach_build
       - run:
           name: Typecheck every package
-          command: pnpm typecheck
+          command: pnpm turbo run typecheck --concurrency=4
 
   test:
     parameters:
@@ -160,6 +161,7 @@ jobs:
               "packages/*/src/**/*.test.{ts,tsx,mts,mjs}" \
               "packages/*/test/**/*.test.{ts,tsx,mts,mjs}" \
               "tooling/*/**/*.test.{ts,mjs}" \
+              | tr ' ' '\n' \
               | grep -v node_modules \
               | circleci tests run --split-by=timings --timings-type=filename \
                   --command="node tooling/ci/test-shard.mjs"
@@ -177,7 +179,7 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: authward-ci
           POSTGRES_DB: authward
-      - image: cimg/mysql:8.4.13
+      - image: mysql:8.4.13
         environment:
           MYSQL_ROOT_PASSWORD: authward-ci
           MYSQL_DATABASE: authward
@@ -186,7 +188,9 @@ jobs:
           ACCEPT_EULA: "Y"
           MSSQL_SA_PASSWORD: Authward-ci-2026
       # Transactions need a replica set, so MongoDB starts as one and the job initiates it.
-      - image: mongo:8.0.40
+      # Pin 7.0.50 on CircleCI: MongoDB 8.0 aborts on CircleCI host kernels 6.19–7.0.13 (SERVER-121912);
+      # GitHub Actions continues to test MongoDB 8.0.
+      - image: mongo:7.0.50
         command: ["--replSet", "rs0", "--bind_ip_all"]
     # SQL Server needs 2 GB of memory on its own.
     resource_class: large
