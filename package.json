@@ -1,0 +1,50 @@
+{
+  "name": "authward-monorepo",
+  "private": true,
+  "type": "module",
+  "description": "Authward: a framework-agnostic, secure-by-default authentication library for TypeScript.",
+  "license": "MIT",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "turbo run build --filter=./packages/*",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "vitest run --coverage",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "check:lines": "node tooling/line-check/cli.mjs",
+    "skills:sync": "node tooling/skills/sync.mjs",
+    "check:skills": "node tooling/skills/sync.mjs --check",
+    "gallery:export": "pnpm --filter @authward/ui-core build && node tooling/gallery/cli.mjs",
+    "knip": "knip",
+    "check": "pnpm lint && pnpm check:lines && pnpm check:skills && pnpm check:jsr && pnpm check:reference && pnpm check:links && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm check:samples && pnpm check:runtime && pnpm check:size && pnpm check:pack",
+    "changeset": "changeset",
+    "version-packages": "changeset version && pnpm jsr:sync",
+    "changeset:status": "changeset status --verbose",
+    "check:runtime": "node tooling/runtime-check/cli.mjs",
+    "jsr:sync": "node tooling/jsr/sync.mjs",
+    "check:jsr": "node tooling/jsr/sync.mjs --check",
+    "check:size": "node tooling/size-check/cli.mjs",
+    "check:pack": "node tooling/pack-check/cli.mjs",
+    "reference:sync": "node tooling/reference/sync.mjs",
+    "check:reference": "node tooling/reference/sync.mjs --check",
+    "check:links": "node tooling/link-check/cli.mjs",
+    "check:samples": "node tooling/reference/check-samples.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@changesets/cli": "3.2.0",
+    "@types/node": "26.6.12",
+    "@vitest/coverage-v8": "5.1.2",
+    "fast-check": "4.11.1",
+    "knip": "6.57.0",
+    "publint": "0.3.25",
+    "tsdown": "0.23.11",
+    "turbo": "2.11.17",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

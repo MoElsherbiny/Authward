@@ -1,0 +1,68 @@
+{
+  "name": "@authward/koa",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Koa integration: route middleware, session middleware and a route guard.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "koa",
+    "middleware",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/koa"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/node": "workspace:^"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "koa": ">=2 <4"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/koa": "^3.0.6",
+    "@types/node": "26.6.12",
+    "koa": "^3.3.1"
+  }
+}

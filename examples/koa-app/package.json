@@ -1,0 +1,21 @@
+{
+  "name": "example-koa",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Authward with Koa.",
+  "scripts": {
+    "start": "node src/server.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/koa": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "koa": "^3"
+  },
+  "devDependencies": {
+    "@types/koa": "^3",
+    "@types/node": "26.6.12"
+  }
+}

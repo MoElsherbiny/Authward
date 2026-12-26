@@ -1,0 +1,72 @@
+{
+  "name": "@authward/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-agnostic auth engine built on Web standard Request and Response.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "security",
+    "sessions",
+    "oauth",
+    "web-standards",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./social-providers": {
+      "types": "./dist/social-providers/index.d.ts",
+      "default": "./dist/social-providers/index.js"
+    },
+    "./redis": {
+      "types": "./dist/redis.d.ts",
+      "default": "./dist/redis.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run",
+    "bench": "vitest run --config vitest.bench.config.ts",
+    "test:mutation": "stryker run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@authward/tsconfig": "workspace:*",
+    "@stryker-mutator/core": "10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0"
+  }
+}

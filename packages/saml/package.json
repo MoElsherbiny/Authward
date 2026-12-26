@@ -1,0 +1,76 @@
+{
+  "name": "@authward/saml",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SAML 2.0 single sign-on for Authward, built on node-saml.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "saml",
+    "sso",
+    "enterprise",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/saml"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@node-saml/node-saml": "^5.2.0",
+    "@xmldom/xmldom": "^0.8.15",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "@authward/plugins": "workspace:^"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "selfsigned": "5.5.0",
+    "vitest": "5.1.2",
+    "xml-crypto": "6.4.0"
+  }
+}

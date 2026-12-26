@@ -1,0 +1,13 @@
+{
+  "name": "@authward/skills-tool",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Builds each package's AI agent skill from its README and the API docs.",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
+}

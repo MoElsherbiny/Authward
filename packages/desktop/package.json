@@ -1,0 +1,87 @@
+{
+  "name": "@authward/desktop",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Electron and Tauri: system-browser sign-in with PKCE over a loopback or deep link, and tokens in the OS keychain.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "electron",
+    "tauri",
+    "desktop",
+    "pkce",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/desktop"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./electron": {
+      "types": "./dist/electron.d.ts",
+      "default": "./dist/electron.js"
+    },
+    "./tauri": {
+      "types": "./dist/tauri.d.ts",
+      "default": "./dist/tauri.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/expo": "workspace:^"
+  },
+  "peerDependencies": {
+    "@authward/client": "workspace:^",
+    "react": ">=18 <20"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "react": "^19.3.1",
+    "vitest": "5.1.2"
+  }
+}

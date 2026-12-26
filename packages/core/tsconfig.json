@@ -1,0 +1,7 @@
+{
+  "extends": "@authward/tsconfig/base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src"]
+}

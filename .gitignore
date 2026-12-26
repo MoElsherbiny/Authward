@@ -1,0 +1,51 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# builds and caches
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# logs
+*.log
+
+# env files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# misc
+.DS_Store
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Next.js and Playwright output
+.next/
+next-env.d.ts
+test-results/
+playwright-report/
+
+# CI and release output
+reports/
+/release/
+*.tgz
+.stryker-tmp/
+
+# Written by the frameworks that serve packages/*/test/app
+packages/*/test/app/.*/
+
+# Cloudflare Workers: local secrets and state
+.dev.vars
+.wrangler/
+
+# Starter examples: local databases and generated clients
+examples/*/*.db
+examples/*/prisma/*.db
+examples/express-prisma-app/src/generated/
+test-results-logs/

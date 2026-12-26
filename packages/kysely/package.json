@@ -1,0 +1,72 @@
+{
+  "name": "@authward/kysely",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Kysely adapter for Authward: PostgreSQL, MySQL, SQLite and SQL Server, with migrations.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "kysely",
+    "sql",
+    "database",
+    "adapter",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/kysely"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "kysely": ">=0.28 <0.30"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "26.6.12",
+    "@types/pg": "^8.23.1",
+    "kysely": "0.29.10",
+    "mysql2": "3.27.0",
+    "pg": "^8.23.1",
+    "tarn": "3.1.2",
+    "tedious": "20.6.0",
+    "vitest": "5.1.2"
+  }
+}

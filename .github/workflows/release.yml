@@ -1,0 +1,216 @@
+name: Release
+
+# Runs only when a maintainer starts it from the Actions tab, on main. The default is a dry
+# run: it checks and packs everything and uploads the tarballs and SBOM as workflow artifacts,
+# but publishes nothing. Read RELEASING.md before turning dry_run off.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Check and pack only, publish nothing
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  check:
+    name: Check and pack
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.manifest.outputs.digest }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "::error::Releases run from main only."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Full check, including the pack check
+        env:
+          AUTHWARD_RELEASE_DIR: release
+        run: pnpm check
+      - name: Audit dependencies for known high/critical vulnerabilities
+        run: pnpm audit --audit-level high
+      - name: No changesets left unreleased
+        run: |
+          if ls .changeset/*.md | grep -v README.md; then
+            echo "::error::Merge the version pull request first (RELEASING.md, step 2)."
+            exit 1
+          fi
+      - name: Record the workspace publish order
+        run: |
+          set -euo pipefail
+          if ! jq -e '.access == "public"' .changeset/config.json >/dev/null; then
+            echo "::error::.changeset/config.json must set \"access\": \"public\" before releasing (RELEASING.md)."
+            exit 1
+          fi
+          pnpm -r --filter "./packages/*" --workspace-concurrency=1 exec node -p "process.cwd()" > "$RUNNER_TEMP/order"
+          while read -r dir; do
+            name=$(jq -er .name "$dir/package.json")
+            version=$(jq -er .version "$dir/package.json")
+            if ! jq -e '(.private // false) == false' "$dir/package.json" >/dev/null; then
+              echo "::error::$name still has \"private\": true; complete the first-release checklist in RELEASING.md."
+              exit 1
+            fi
+            file="authward-${name#@authward/}-$version.tgz"
+            test -f "release/$file"
+            printf '%s %s %s\n' "$name" "$version" "$file"
+          done < "$RUNNER_TEMP/order" > release/packages.txt
+          test -s release/packages.txt
+          test "$(wc -l < release/packages.txt)" -eq "$(find release -name '*.tgz' | wc -l)"
+      - name: Bind the reviewed archives to this commit
+        id: manifest
+        working-directory: release
+        run: |
+          set -euo pipefail
+          echo "$GITHUB_SHA" > revision.txt
+          sha512sum *.tgz *.txt > SHA512SUMS
+          echo "digest=$(sha512sum SHA512SUMS | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          cat SHA512SUMS >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload tarballs
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-artifacts-${{ github.run_id }}
+          path: |
+            release/*.tgz
+            release/*.txt
+            release/SHA512SUMS
+          retention-days: 30
+          if-no-files-found: error
+
+  # Its own job: this tool is not in the lockfile, so it never runs beside the archives.
+  sbom:
+    name: Software bill of materials (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Inventory the production dependencies
+        env:
+          NPM_CONFIG_IGNORE_SCRIPTS: "true"
+        run: |
+          npx --yes @cyclonedx/cdxgen@12.9.3 --type js --required-only --output sbom.cdx.json .
+          echo "SBOM lists $(jq '.components | length' sbom.cdx.json) components." >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.run_id }}
+          path: sbom.cdx.json
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: Publish to npm with provenance
+    needs: check
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # A maintainer approves each publish on the npm environment.
+    environment: npm
+    permissions:
+      contents: read
+      actions: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+          registry-url: https://registry.npmjs.org
+      - name: Verify approved files before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: ${{ needs.check.outputs.artifact }}
+          DIGEST: ${{ needs.check.outputs.digest }}
+        run: |
+          set -euo pipefail
+          gh api --hostname github.com "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > "$RUNNER_TEMP/release.zip"
+          unzip -q "$RUNNER_TEMP/release.zip"
+          echo "$DIGEST  SHA512SUMS" | sha512sum --check
+          sha512sum --check SHA512SUMS
+          test "$(cat revision.txt)" = "$GITHUB_SHA"
+          while read -r name version file; do
+            [[ "$name" == @authward/* ]]
+            tar -xzOf "$file" package/package.json | jq -e --arg name "$name" --arg version "$version" \
+              '.name == $name and .version == $version and (.private // false) == false' >/dev/null
+          done < packages.txt
+      - name: npm can publish with trusted publishing
+        run: |
+          # Trusted publishing (OIDC) needs npm 11.5.1 or later. No npm token is stored anywhere.
+          node -e 'const [a,b,c]=process.argv[1].split(".").map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)' "$(npm --version)" \
+            || { echo "::error::npm $(npm --version) is too old for trusted publishing; use Node 24 or later."; exit 1; }
+      - name: Publish versions that are not on npm yet (in topological order)
+        env:
+          NPM_CONFIG_PROVENANCE: "true"
+        run: |
+          set -euo pipefail
+          while read -r name version tarball; do
+            dist_tag="latest"
+            if [[ "$version" == *-* ]]; then
+              prerelease="${version#*-}"
+              dist_tag="${prerelease%%.*}"
+              if [[ "$dist_tag" =~ ^[0-9]+$ ]]; then
+                echo "::error::Invalid numeric npm dist-tag '$dist_tag' derived from $name@$version."
+                exit 1
+              fi
+            fi
+            if current=$(npm view "$name@$version" dist.integrity --json --prefer-online 2>"$RUNNER_TEMP/lookup"); then
+              integrity="sha512-$(openssl dgst -sha512 -binary "$tarball" | openssl base64 -A)"
+              test "$(jq -r . <<< "$current")" = "$integrity"
+              echo "$name@$version already matches the approved artifact"
+              continue
+            fi
+            grep -qw E404 "$RUNNER_TEMP/lookup" || exit 1
+            npm publish "./$tarball" --ignore-scripts --access public --provenance --tag "$dist_tag"
+          done < packages.txt
+      - name: Every published version resolves on npm
+        run: |
+          set -euo pipefail
+          # A new version can take a few minutes to appear. Keep asking for what is missing.
+          cp packages.txt "$RUNNER_TEMP/pending"
+          for attempt in {1..20}; do
+            : > "$RUNNER_TEMP/missing"
+            while read -r name version file; do
+              found=$(npm view "$name@$version" version --prefer-online 2>/dev/null || true)
+              [[ "$found" == "$version" ]] || echo "$name $version $file" >> "$RUNNER_TEMP/missing"
+            done < "$RUNNER_TEMP/pending"
+            if [[ ! -s "$RUNNER_TEMP/missing" ]]; then
+              echo "All $(wc -l < packages.txt) versions resolve on npm." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Attempt $attempt: $(wc -l < "$RUNNER_TEMP/missing") not on npm yet."
+            mv "$RUNNER_TEMP/missing" "$RUNNER_TEMP/pending"
+            sleep 30
+          done
+          echo "::error::Not on npm after 10 minutes: $(cut -d' ' -f1,2 "$RUNNER_TEMP/pending" | tr '\n' ',')"
+          exit 1
+      - name: Print the tag command for this exact commit
+        run: |
+          version=$(awk 'NR==1{print $2}' packages.txt)
+          echo "Tag it from your machine: git tag -s v$version $GITHUB_SHA -m 'Authward v$version'" >> "$GITHUB_STEP_SUMMARY"

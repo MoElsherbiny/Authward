@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/MoElsherbiny/Authward/security/advisories/new
+    about: Report it privately. Never in a public issue.
+  - name: Ask a question
+    url: https://github.com/MoElsherbiny/Authward/discussions/categories/q-a
+    about: Questions and help go to Discussions.
+  - name: Read the docs
+    url: https://authward.buildwithsherbo.com/docs
+    about: Guides, recipes and the API reference.
+  - name: Contribute
+    url: https://github.com/MoElsherbiny/Authward/blob/main/CONTRIBUTING.md
+    about: How to set up the project and send a change.

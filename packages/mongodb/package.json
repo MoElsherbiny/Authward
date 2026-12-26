@@ -1,0 +1,65 @@
+{
+  "name": "@authward/mongodb",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MongoDB adapter for Authward, using the official MongoDB driver.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "mongodb",
+    "database",
+    "adapter",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/mongodb"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "mongodb": ">=6 <8"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "mongodb": "7.10.1",
+    "vitest": "5.1.2"
+  }
+}

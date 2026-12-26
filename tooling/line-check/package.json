@@ -1,0 +1,14 @@
+{
+  "name": "@authward/line-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fails the build when a source file is longer than 250 lines.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

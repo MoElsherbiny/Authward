@@ -1,0 +1,83 @@
+{
+  "name": "@authward/ui-core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Headless, framework-free state machines for every Authward sign-in and account flow.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "ui",
+    "headless",
+    "state-machine",
+    "tailwind",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/ui-core"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": [
+    "./tailwind.css",
+    "./dist/styles.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./locales/de": {
+      "types": "./dist/locales/de.d.ts",
+      "default": "./dist/locales/de.js"
+    },
+    "./locales/es": {
+      "types": "./dist/locales/es.d.ts",
+      "default": "./dist/locales/es.js"
+    },
+    "./locales/fr": {
+      "types": "./dist/locales/fr.d.ts",
+      "default": "./dist/locales/fr.js"
+    },
+    "./locales/pt": {
+      "types": "./dist/locales/pt.d.ts",
+      "default": "./dist/locales/pt.js"
+    },
+    "./package.json": "./package.json",
+    "./styles.css": "./dist/styles.css",
+    "./tailwind.css": "./tailwind.css"
+  },
+  "files": [
+    "dist",
+    "tailwind.css",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/client": "workspace:^"
+  },
+  "devDependencies": {
+    "@authward/tsconfig": "workspace:*",
+    "vitest": "5.1.2"
+  }
+}

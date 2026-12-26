@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in Authward does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security problems here.** Use private vulnerability reporting, as
+        [SECURITY.md](https://github.com/MoElsherbiny/Authward/blob/main/SECURITY.md) says.
+        Never paste secrets, tokens, cookies or full request logs.
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      placeholder: "@authward/core 1.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: Runtime
+      options: [Node.js, Bun, Deno, Cloudflare Workers, Browser, React Native, Other]
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework and database adapter
+      placeholder: Next.js 16 with Drizzle on PostgreSQL
+  - type: input
+    id: system
+    attributes:
+      label: Runtime version and operating system
+      placeholder: Node.js 24.4 on Ubuntu 24.04
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include the error code Authward returned, if any.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: The smallest code that shows the problem
+      render: ts
+    validations:
+      required: true

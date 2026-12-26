@@ -1,0 +1,26 @@
+name: Documentation problem
+description: Something in the docs is wrong, missing or hard to follow
+labels: [documentation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! If you already know the fix, a pull request is welcome without an issue.
+  - type: input
+    id: page
+    attributes:
+      label: Which page
+      placeholder: https://authward.buildwithsherbo.com/docs/installation
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear
+      description: What did you expect to find, and what were you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would have helped

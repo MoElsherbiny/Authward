@@ -1,0 +1,33 @@
+{
+  "name": "example-next-drizzle",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A Next.js starter with Drizzle and libSQL or Turso, email links and a custom user field.",
+  "scripts": {
+    "db:generate": "authward generate --yes && drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/drizzle": "workspace:*",
+    "@authward/next": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@libsql/client": "0.17.4",
+    "drizzle-orm": "0.45.4",
+    "next": "^16.5.3",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "devDependencies": {
+    "@authward/cli": "workspace:*",
+    "@types/node": "26.6.12",
+    "@types/react": "^19",
+    "drizzle-kit": "0.31.11"
+  }
+}

@@ -1,0 +1,47 @@
+packages:
+  - "packages/*"
+  - "tooling/*"
+  - "examples/*"
+
+# Prisma's CLI pulls in an effect release with a ReDoS advisory (GHSA-7589-6fvf-x4pw),
+# and a mysql2 release with an SQL injection advisory (GHSA-f763-mv98-7rv9).
+overrides:
+  effect: ^3.22.1
+  mysql2@<3.25.0: 3.27.0
+  # Dev only, under Stryker: patched versions of advisories GHSA-g3hv-75wg-m249,
+  # GHSA-c859-jr93-m5j4 (minimatch) and the qs advisories, until Stryker moves up itself.
+  "@stryker-mutator/core>minimatch": ^11.0.8
+  "typed-rest-client>qs": ^6.16.1
+  # Dev only, under astro, qwik-city, solid-start and drizzle-kit: patched versions of
+  # transitive advisories (domutils GHSA-42h4/67qx/qx47/f3vc/5pwf/pvqx, css-what
+  # GHSA-4x64/2xp8/9j36, parse5 GHSA-wp8c, sharp GHSA-f88m/rgj7/wq5f, zod GHSA-mrhx,
+  # esbuild GHSA-67mh). Zero production dependencies are affected.
+  "domutils@<=4.0.2": ^4.1.2
+  "css-what@<8.1.0": ^8.1.0
+  "babel-plugin-jsx-dom-expressions>parse5": ^8.1.1
+  "vite-imagetools>sharp": ^0.35.5
+  "@builder.io/qwik-city>zod": ^4.6.7
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
+
+# Supply-chain hardening.
+# - A new release must be three days old before pnpm resolves it, so a hijacked version
+#   is usually found and pulled first. Dependabot uses the same cooldown.
+# - Install scripts stay off for every dependency (pnpm 10's default), and a package that
+#   wants one fails the install instead of being skipped quietly, so a reviewer decides.
+# - Dependencies can't be fetched from git or a URL, only from the registry.
+minimumReleaseAge: 4320
+strictDepBuilds: true
+blockExoticSubdeps: true
+
+# Reviewed: these install scripts aren't needed. esbuild and @parcel/watcher load a prebuilt
+# platform package, and the Prisma adapter's tests use the client without the engines download.
+# workerd and sharp (both under Miniflare, for tests) also ship prebuilt platform packages.
+# better-sqlite3 carries its binaries in the package itself.
+ignoredBuiltDependencies:
+  - "@parcel/watcher"
+  - "@prisma/engines"
+  - better-sqlite3
+  - esbuild
+  - prisma
+  - sharp
+  - workerd

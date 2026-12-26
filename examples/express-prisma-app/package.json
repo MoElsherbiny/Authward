@@ -1,0 +1,28 @@
+{
+  "name": "example-express-prisma",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "An Express starter with Prisma and SQLite, email links and a custom user field.",
+  "scripts": {
+    "db:generate": "authward generate --provider sqlite --output prisma/auth.prisma --yes && prisma migrate dev",
+    "db:migrate": "prisma generate && prisma migrate deploy",
+    "start": "node --env-file-if-exists=.env src/server.ts",
+    "typecheck": "prisma generate && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/node": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/prisma": "workspace:*",
+    "@prisma/adapter-libsql": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "express": "^5"
+  },
+  "devDependencies": {
+    "@authward/cli": "workspace:*",
+    "@types/express": "^5",
+    "@types/node": "26.6.12",
+    "prisma": "7.10.1"
+  }
+}

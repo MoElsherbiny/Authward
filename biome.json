@@ -1,0 +1,99 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/coverage",
+      "!**/test/generated",
+      "!.changeset/*.md",
+      "!packages/*/skill",
+      "!docs/reference/api.md",
+      "!docs/reference/options.md",
+      "!docs/reference/endpoints.md",
+      "!docs/reference/events.md",
+      "!docs/reference/error-index.md",
+      "!docs/reference/compatibility.md",
+      "!docs/reference/reference.json"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "javascript": {
+    "formatter": { "quoteStyle": "single", "semicolons": "asNeeded", "trailingCommas": "all" }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noExplicitAny": "error", "noConsole": "error" },
+      "style": { "useImportType": "error", "noNonNullAssertion": "error" },
+      "complexity": { "noExcessiveCognitiveComplexity": "error" }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "packages/core/**",
+        "packages/client/**",
+        "packages/plugins/**",
+        "packages/angular/src/**",
+        "packages/angular-ui/src/**",
+        "packages/astro/src/**",
+        "packages/dashboard/src/**",
+        "packages/desktop/src/**",
+        "!packages/desktop/src/electron.ts",
+        "packages/devtools/src/**",
+        "packages/drizzle/src/**",
+        "packages/elysia/src/**",
+        "packages/email-templates/src/**",
+        "packages/expo/src/**",
+        "packages/hono/src/**",
+        "packages/jwt/src/**",
+        "packages/kysely/src/**",
+        "packages/memory/src/**",
+        "packages/migrate/src/**",
+        "packages/native-ui/src/**",
+        "packages/next/src/**",
+        "packages/nuxt/src/**",
+        "packages/passkey/src/**",
+        "packages/qwik/src/**",
+        "packages/react-router/src/**",
+        "packages/react-ui/src/**",
+        "packages/solid-start/src/**",
+        "packages/solid-ui/src/**",
+        "packages/stripe/src/**",
+        "packages/svelte-ui/src/**",
+        "packages/sveltekit/src/**",
+        "packages/tanstack-start/src/**",
+        "packages/test-utils/src/**",
+        "packages/ui-core/src/**",
+        "packages/vue-ui/src/**",
+        "packages/workers/src/**"
+      ],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "error" } } }
+    },
+    {
+      "includes": ["tooling/**", "examples/**", "**/*.config.ts", "**/*.test.ts"],
+      "linter": { "rules": { "suspicious": { "noConsole": "off" } } }
+    },
+    {
+      "includes": ["**/*.svelte", "**/*.vue"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off",
+            "useHookAtTopLevel": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@authward/runtime-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fails the build when a package meant for every runtime uses Node-only modules or globals.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}

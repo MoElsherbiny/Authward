@@ -1,0 +1,92 @@
+{
+  "name": "@authward/expo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React Native and Expo: tokens in secure storage, system-browser sign-in with PKCE, passkeys, biometric unlock and foreground refresh.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "expo",
+    "react-native",
+    "mobile",
+    "pkce",
+    "biometrics",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/expo"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./react": {
+      "types": "./dist/react.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@authward/client": "workspace:^",
+    "@authward/core": "workspace:^",
+    "react": ">=18 <20"
+  },
+  "peerDependenciesMeta": {
+    "@authward/core": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/passkey": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vitest": "5.1.2"
+  }
+}

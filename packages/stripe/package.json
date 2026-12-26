@@ -1,0 +1,78 @@
+{
+  "name": "@authward/stripe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Subscriptions with Stripe for users and organizations: checkout, billing portal, trials, seats and entitlements.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "stripe",
+    "billing",
+    "subscriptions",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/stripe"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "stripe": ">=17 <24"
+  },
+  "peerDependenciesMeta": {
+    "stripe": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/node": "26.6.12",
+    "stripe": "^23.4.0",
+    "vitest": "5.1.2"
+  }
+}

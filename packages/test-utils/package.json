@@ -1,0 +1,68 @@
+{
+  "name": "@authward/test-utils",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Conformance suites for Authward adapters and integrations, and helpers to test apps that use Authward.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/test-utils"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./app": {
+      "types": "./dist/app/index.d.ts",
+      "default": "./dist/app/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@authward/tsconfig": "workspace:*",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:^"
+  },
+  "peerDependencies": {
+    "vitest": ">=4.1 <6"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "author": "MoElsherbiny",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "keywords": [
+    "authward",
+    "auth",
+    "testing",
+    "vitest"
+  ],
+  "peerDependenciesMeta": {
+    "vitest": {
+      "optional": true
+    }
+  },
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  }
+}

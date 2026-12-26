@@ -1,0 +1,84 @@
+{
+  "name": "@authward/angular-ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Ready-made, accessible Angular sign-in, account and organization screens for Authward, with themes, dark mode and right-to-left support.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "angular",
+    "ui",
+    "components",
+    "tailwind"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/angular-ui"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "module": "./dist/fesm2022/authward-angular-ui.mjs",
+  "types": "./dist/types/authward-angular-ui.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/authward-angular-ui.d.ts",
+      "default": "./dist/fesm2022/authward-angular-ui.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist/fesm2022",
+    "dist/types",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/ui-core": "workspace:^",
+    "tslib": "^2.8.1"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=21 <23",
+    "@angular/core": ">=21 <23"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/compiler-cli": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@authward/client": "workspace:*",
+    "@authward/react-ui": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "ng-packagr": "^22.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rxjs": "^7.8.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

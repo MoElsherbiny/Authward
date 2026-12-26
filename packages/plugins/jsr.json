@@ -1,0 +1,45 @@
+{
+  "name": "@authward/plugins",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./access": "./src/access/index.ts",
+    "./admin": "./src/admin/index.ts",
+    "./anonymous": "./src/anonymous/index.ts",
+    "./api-key": "./src/api-key/index.ts",
+    "./audit-log": "./src/audit-log/index.ts",
+    "./captcha": "./src/captcha/index.ts",
+    "./device-authorization": "./src/device-authorization/index.ts",
+    "./email-otp": "./src/email-otp/index.ts",
+    "./generic-oauth": "./src/generic-oauth/index.ts",
+    "./have-i-been-pwned": "./src/have-i-been-pwned/index.ts",
+    "./last-login-method": "./src/last-login-method/index.ts",
+    "./magic-link": "./src/magic-link/index.ts",
+    "./multi-session": "./src/multi-session/index.ts",
+    "./one-time-token": "./src/one-time-token/index.ts",
+    "./open-api": "./src/open-api/index.ts",
+    "./organization": "./src/organization/index.ts",
+    "./phone-number": "./src/phone-number/index.ts",
+    "./privacy": "./src/privacy/index.ts",
+    "./risk-checks": "./src/risk-checks/index.ts",
+    "./scim": "./src/scim/index.ts",
+    "./sso": "./src/sso/index.ts",
+    "./sso-setup": "./src/sso-setup/index.ts",
+    "./trusted-devices": "./src/trusted-devices/index.ts",
+    "./two-factor": "./src/two-factor/index.ts",
+    "./username": "./src/username/index.ts",
+    "./webhooks": "./src/webhooks/index.ts"
+  },
+  "publish": {
+    "include": ["src/**", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/*.test-d.ts",
+      "src/**/*.test-d.tsx",
+      "test/**"
+    ]
+  }
+}

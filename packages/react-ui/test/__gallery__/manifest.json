@@ -1,0 +1,176 @@
+[
+  {
+    "id": "sign-in",
+    "title": "Sign in",
+    "group": "Sign in",
+    "code": "<SignIn onSignedIn={() => router.push(\"/\")} />"
+  },
+  {
+    "id": "sign-up",
+    "title": "Sign up",
+    "group": "Sign in",
+    "code": "<SignUp confirmPassword />"
+  },
+  {
+    "id": "forgot-password",
+    "title": "Forgot password",
+    "group": "Sign in",
+    "code": "<ForgotPassword resetURL=\"/auth/reset-password\" />"
+  },
+  {
+    "id": "reset-password",
+    "title": "Reset password",
+    "group": "Sign in",
+    "code": "<ResetPassword token={searchParams.get(\"token\")} />"
+  },
+  {
+    "id": "magic-link",
+    "title": "Magic link",
+    "group": "Sign in",
+    "code": "<MagicLink />"
+  },
+  {
+    "id": "email-code",
+    "title": "Email code",
+    "group": "Sign in",
+    "code": "<EmailOtp />"
+  },
+  {
+    "id": "verify-email",
+    "title": "Verify email",
+    "group": "Sign in",
+    "code": "<VerifyEmail email={user.email} />"
+  },
+  {
+    "id": "sign-in-options",
+    "title": "Sign in with every method",
+    "group": "Sign in",
+    "code": "<AuthUIProvider client={client} features={await fetchFeatures(client)}><SignIn /></AuthUIProvider>"
+  },
+  {
+    "id": "two-factor-step",
+    "title": "Two-step sign-in",
+    "group": "Sign in",
+    "code": "<TwoFactor challenge={route.challenge} onSignedIn={() => router.push(\"/\")} />"
+  },
+  {
+    "id": "phone-code",
+    "title": "Phone code",
+    "group": "Sign in",
+    "code": "<PhoneOtp onSignedIn={() => router.push(\"/\")} />"
+  },
+  {
+    "id": "sso",
+    "title": "Single sign-on",
+    "group": "Sign in",
+    "code": "<Sso />"
+  },
+  {
+    "id": "consent",
+    "title": "App consent",
+    "group": "Sign in",
+    "code": "<Consent consentRequest={searchParams.get(\"consent_request\")} />"
+  },
+  {
+    "id": "logout",
+    "title": "Sign-out request",
+    "group": "Sign in",
+    "code": "<Logout logoutRequest={searchParams.get(\"logout_request\")} homeURL=\"/\" />"
+  },
+  {
+    "id": "device",
+    "title": "Device sign-in",
+    "group": "Sign in",
+    "code": "<DeviceApproval userCode={searchParams.get(\"user_code\")} />"
+  },
+  {
+    "id": "set-password",
+    "title": "Set a password",
+    "group": "Account",
+    "code": "<SetPassword />"
+  },
+  {
+    "id": "user-button",
+    "title": "Account menu",
+    "group": "Account",
+    "code": "<UserButton user={user} settingsURL=\"/auth/account\" />"
+  },
+  {
+    "id": "profile",
+    "title": "Profile",
+    "group": "Account",
+    "code": "<ProfileSettings user={user} />"
+  },
+  {
+    "id": "change-email",
+    "title": "Change email",
+    "group": "Account",
+    "code": "<ChangeEmail />"
+  },
+  {
+    "id": "change-password",
+    "title": "Change password",
+    "group": "Account",
+    "code": "<ChangePassword />"
+  },
+  {
+    "id": "two-factor",
+    "title": "Two-factor setup",
+    "group": "Account",
+    "code": "<TwoFactorSetup enabled={user.twoFactorEnabled} renderQr={(uri) => <Qr value={uri} />} />"
+  },
+  {
+    "id": "passkeys",
+    "title": "Passkeys",
+    "group": "Account",
+    "code": "<Passkeys register={(options) => addPasskey(client, options)} />"
+  },
+  {
+    "id": "sessions",
+    "title": "Sessions",
+    "group": "Account",
+    "code": "<Sessions currentSessionId={session.id} />"
+  },
+  {
+    "id": "linked-accounts",
+    "title": "Linked accounts",
+    "group": "Account",
+    "code": "<LinkedAccounts providers={[{ id: \"github\", label: \"GitHub\" }]} />"
+  },
+  {
+    "id": "api-keys",
+    "title": "API keys",
+    "group": "Account",
+    "code": "<ApiKeys />"
+  },
+  {
+    "id": "delete-account",
+    "title": "Delete account",
+    "group": "Account",
+    "code": "<DeleteAccount requirePassword />"
+  },
+  {
+    "id": "organization-switcher",
+    "title": "Organization switcher",
+    "group": "Organizations",
+    "code": "<OrganizationSwitcher activeOrganizationId={session.activeOrganizationId} onSwitch={() => router.refresh()} />"
+  },
+  {
+    "id": "create-organization",
+    "title": "Create organization",
+    "group": "Organizations",
+    "code": "<CreateOrganization onCreated={() => router.refresh()} />"
+  },
+  {
+    "id": "members",
+    "title": "Members",
+    "group": "Organizations",
+    "code": "<OrganizationMembers currentUserId={user.id} />"
+  },
+  {
+    "id": "accept-invitation",
+    "title": "Accept invitation",
+    "group": "Organizations",
+    "code": "<AcceptInvitation invitationId={params.id} continueURL=\"/dashboard\" />"
+  }
+]

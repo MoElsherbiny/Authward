@@ -1,0 +1,23 @@
+{
+  "@authward/client": 5120,
+  "@authward/client/one-tap": 1536,
+  "@authward/client/react": 5632,
+  "@authward/client/vue": 5632,
+  "@authward/client/svelte": 5632,
+  "@authward/client/solid": 5632,
+  "@authward/ui-core": 45056,
+  "@authward/react-ui": 20480,
+  "@authward/vue-ui": 22528,
+  "@authward/svelte-ui": 27136,
+  "@authward/solid-ui": 22016,
+  "@authward/angular-ui": 34304,
+  "@authward/native-ui": 22528,
+  "@authward/passkey/client": 3584,
+  "@authward/jwt/client": 512,
+  "@authward/plugins/client": 3584,
+  "@authward/saml/client": 512,
+  "@authward/stripe/client": 1024,
+  "@authward/angular": 3072,
+  "@authward/expo": 8704,
+  "@authward/desktop": 2048
+}

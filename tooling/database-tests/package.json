@@ -1,0 +1,41 @@
+{
+  "name": "@authward/database-tests",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Creates every first-party plugin's tables on real databases and uses them, with each adapter and generator.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@authward/cli": "workspace:*",
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/drizzle": "workspace:*",
+    "@authward/jwt": "workspace:*",
+    "@authward/kysely": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/mongodb": "workspace:*",
+    "@authward/passkey": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/prisma": "workspace:*",
+    "@authward/saml": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "26.6.12",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
+    "kysely": "0.29.10",
+    "mongodb": "7.10.1",
+    "mysql2": "3.27.0",
+    "pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "tarn": "3.1.2",
+    "tedious": "20.6.0",
+    "vitest": "5.1.2"
+  }
+}

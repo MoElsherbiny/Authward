@@ -1,0 +1,19 @@
+{
+  "name": "@authward/devtools",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./panel": "./src/panel.ts"
+  },
+  "publish": {
+    "include": ["src/**", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/*.test-d.ts",
+      "src/**/*.test-d.tsx",
+      "test/**"
+    ]
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "name": "@authward/plugins",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Official plugins: two-factor, trusted devices, risk checks, audit log and more.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "plugins",
+    "2fa",
+    "totp",
+    "organizations",
+    "rbac",
+    "scim",
+    "sso",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/plugins"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "default": "./dist/client.js"
+    },
+    "./access": {
+      "types": "./dist/access/index.d.ts",
+      "default": "./dist/access/index.js"
+    },
+    "./admin": {
+      "types": "./dist/admin/index.d.ts",
+      "default": "./dist/admin/index.js"
+    },
+    "./anonymous": {
+      "types": "./dist/anonymous/index.d.ts",
+      "default": "./dist/anonymous/index.js"
+    },
+    "./api-key": {
+      "types": "./dist/api-key/index.d.ts",
+      "default": "./dist/api-key/index.js"
+    },
+    "./audit-log": {
+      "types": "./dist/audit-log/index.d.ts",
+      "default": "./dist/audit-log/index.js"
+    },
+    "./captcha": {
+      "types": "./dist/captcha/index.d.ts",
+      "default": "./dist/captcha/index.js"
+    },
+    "./device-authorization": {
+      "types": "./dist/device-authorization/index.d.ts",
+      "default": "./dist/device-authorization/index.js"
+    },
+    "./email-otp": {
+      "types": "./dist/email-otp/index.d.ts",
+      "default": "./dist/email-otp/index.js"
+    },
+    "./generic-oauth": {
+      "types": "./dist/generic-oauth/index.d.ts",
+      "default": "./dist/generic-oauth/index.js"
+    },
+    "./have-i-been-pwned": {
+      "types": "./dist/have-i-been-pwned/index.d.ts",
+      "default": "./dist/have-i-been-pwned/index.js"
+    },
+    "./last-login-method": {
+      "types": "./dist/last-login-method/index.d.ts",
+      "default": "./dist/last-login-method/index.js"
+    },
+    "./magic-link": {
+      "types": "./dist/magic-link/index.d.ts",
+      "default": "./dist/magic-link/index.js"
+    },
+    "./multi-session": {
+      "types": "./dist/multi-session/index.d.ts",
+      "default": "./dist/multi-session/index.js"
+    },
+    "./one-time-token": {
+      "types": "./dist/one-time-token/index.d.ts",
+      "default": "./dist/one-time-token/index.js"
+    },
+    "./open-api": {
+      "types": "./dist/open-api/index.d.ts",
+      "default": "./dist/open-api/index.js"
+    },
+    "./organization": {
+      "types": "./dist/organization/index.d.ts",
+      "default": "./dist/organization/index.js"
+    },
+    "./phone-number": {
+      "types": "./dist/phone-number/index.d.ts",
+      "default": "./dist/phone-number/index.js"
+    },
+    "./privacy": {
+      "types": "./dist/privacy/index.d.ts",
+      "default": "./dist/privacy/index.js"
+    },
+    "./risk-checks": {
+      "types": "./dist/risk-checks/index.d.ts",
+      "default": "./dist/risk-checks/index.js"
+    },
+    "./scim": {
+      "types": "./dist/scim/index.d.ts",
+      "default": "./dist/scim/index.js"
+    },
+    "./sso": {
+      "types": "./dist/sso/index.d.ts",
+      "default": "./dist/sso/index.js"
+    },
+    "./sso-setup": {
+      "types": "./dist/sso-setup/index.d.ts",
+      "default": "./dist/sso-setup/index.js"
+    },
+    "./trusted-devices": {
+      "types": "./dist/trusted-devices/index.d.ts",
+      "default": "./dist/trusted-devices/index.js"
+    },
+    "./two-factor": {
+      "types": "./dist/two-factor/index.d.ts",
+      "default": "./dist/two-factor/index.js"
+    },
+    "./username": {
+      "types": "./dist/username/index.d.ts",
+      "default": "./dist/username/index.js"
+    },
+    "./webhooks": {
+      "types": "./dist/webhooks/index.d.ts",
+      "default": "./dist/webhooks/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "vitest": "5.1.2"
+  }
+}

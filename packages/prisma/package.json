@@ -1,0 +1,76 @@
+{
+  "name": "@authward/prisma",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prisma adapter for Authward: PostgreSQL, MySQL, SQLite, SQL Server and CockroachDB.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "prisma",
+    "database",
+    "adapter",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/prisma"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "@prisma/client": ">=6.2 <8"
+  },
+  "peerDependenciesMeta": {
+    "@prisma/client": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/kysely": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@libsql/client": "0.17.4",
+    "@prisma/adapter-libsql": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@types/node": "26.6.12",
+    "pglite-prisma-adapter": "0.7.2",
+    "prisma": "7.10.1",
+    "vitest": "5.1.2"
+  }
+}

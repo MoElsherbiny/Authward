@@ -1,0 +1,17 @@
+{
+  "name": "@authward/gallery",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bundles the React UI gallery snapshots into one file for the docs site's component gallery.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/ui-core": "workspace:*"
+  }
+}

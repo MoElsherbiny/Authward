@@ -1,0 +1,64 @@
+{
+  "name": "@authward/hono",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Hono integration: route handler, session middleware and a route guard.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "hono",
+    "edge",
+    "workers",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/hono"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "hono": ">=4 <6"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "hono": "^5.0.3"
+  }
+}

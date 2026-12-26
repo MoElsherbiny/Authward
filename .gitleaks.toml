@@ -1,0 +1,26 @@
+# Secret scanning in CI. It starts from gitleaks' own rules and allows only made-up
+# values that tests and the CI databases use. Never add a real secret here.
+title = "Authward"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up secrets in test fixtures and CI database containers"
+condition = "AND"
+paths = [
+  '''packages/[^/]+/test/''',
+  '''\.test\.''',
+  '''^\.circleci/config\.yml$''',
+  '''^\.github/workflows/ci\.yml$''',
+]
+regexes = [
+  '''k9X2mQ7vL4pR8sT1wY6zA3bC5dE0fG2hJ7nM''',
+  '''Zq8Wn3Lp6Rt1Vy4Bx7Cm2Dk5Fh9Gj0Hs3Ka8''',
+  '''authward-ci''',
+  '''Authward-ci-2026''',
+  '''kq3Vb8Lr2Xz9Pw4Nt7Hc1Jm6Yd5Fs0GaQ''',
+  '''Zq8wE3rT6yU1iO4pA7sD0fG9hJ2kL5xC''',
+  # A PEM built at test time from a freshly generated key, not a stored key.
+  '''\$\{b64\.match''',
+]

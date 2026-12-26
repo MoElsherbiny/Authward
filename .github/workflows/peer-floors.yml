@@ -1,0 +1,87 @@
+name: Peer floors
+
+# Every pull request tests the newest version of each peer, from the lockfile. This tests the
+# oldest version that each package's peer range allows. The ranges and results are listed in
+# docs/reference/compatibility.md.
+on:
+  schedule:
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Folders under packages/ to test, separated by spaces. Empty for all.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: peer-floors-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  floors:
+    name: Lowest version of every peer
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: authward-ci
+          POSTGRES_DB: authward
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4.13
+        env:
+          MYSQL_ROOT_PASSWORD: authward-ci
+          MYSQL_DATABASE: authward
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pauthward-ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Authward-ci-2026
+        ports: ["1433:1433"]
+    env:
+      POSTGRES_URL: postgres://postgres:authward-ci@127.0.0.1:5432/authward
+      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward
+      MSSQL_PASSWORD: Authward-ci-2026
+      MSSQL_HOST: 127.0.0.1
+      MONGODB_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      # A missing URL fails the suite instead of skipping it.
+      REQUIRE_DATABASES: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Transactions need a replica set, which a service container can't start.
+      - name: Start MongoDB container with replica set enabled
+        run: docker run -d --name mongo -p 27017:27017 mongo:8.0.40 --replSet rs0 --bind_ip_all
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Wait for PostgreSQL, MySQL and SQL Server protocol readiness
+        run: node tooling/ci/wait-for-dbs.mjs
+      - name: Initiate MongoDB replica set
+        run: node .circleci/scripts/mongo-replica.mjs
+      # In a copy that the script throws away, so the lockfile here stays as it is.
+      - name: Test each package with the lowest version of its peers
+        env:
+          PACKAGES: ${{ inputs.packages }}
+        run: |
+          read -ra packages <<< "$PACKAGES"
+          node tooling/ci/peer-floors.mjs "${packages[@]}"

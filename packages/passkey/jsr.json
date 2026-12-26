@@ -1,0 +1,19 @@
+{
+  "name": "@authward/passkey",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  },
+  "publish": {
+    "include": ["src/**", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/*.test-d.ts",
+      "src/**/*.test-d.tsx",
+      "test/**"
+    ]
+  }
+}

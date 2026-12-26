@@ -1,0 +1,5 @@
+{
+  "extends": "@authward/tsconfig/base.json",
+  "compilerOptions": { "types": [], "jsx": "react-jsx" },
+  "include": ["src", "test"]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalPassThroughEnv": ["CIRCLECI"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      "outputs": [],
+      "env": ["POSTGRES_URL", "MYSQL_URL", "MSSQL_PASSWORD", "MSSQL_HOST", "MONGODB_URL"]
+    },
+    "@authward/angular-ui#test": {
+      "dependsOn": ["build", "^build"],
+      "outputs": []
+    }
+  }
+}

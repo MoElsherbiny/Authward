@@ -1,0 +1,110 @@
+model User {
+  id String @id
+  name String
+  email String @unique
+  emailVerified Boolean
+  image String?
+  createdAt DateTime
+  updatedAt DateTime
+  company String?
+  session_userId Session[] @relation("session_userId")
+  account_userId Account[] @relation("account_userId")
+
+  @@map("user")
+}
+
+model Session {
+  id String @id
+  userId String
+  tokenHash String @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  fixedExpiry Boolean?
+  createdAt DateTime
+  updatedAt DateTime
+  user User @relation("session_userId", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("session")
+}
+
+model Account {
+  id String @id
+  userId String
+  providerId String
+  accountId String
+  passwordHash String?
+  passwordHistory Json?
+  accessToken String?
+  refreshToken String?
+  idToken String?
+  accessTokenExpiresAt DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope String?
+  createdAt DateTime
+  updatedAt DateTime
+  user User @relation("account_userId", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([providerId, accountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id String @id
+  identifier String
+  valueHash String @unique
+  expiresAt DateTime
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@index([identifier])
+  @@index([expiresAt])
+  @@map("verification")
+}
+
+model AuditEvent {
+  id String @id
+  type String
+  userId String?
+  actorId String?
+  sessionId String?
+  ipAddress String?
+  userAgent String?
+  detail Json?
+  createdAt DateTime
+  updatedAt DateTime
+  expiresAt DateTime
+  hash String?
+  prevHash String?
+  prevExpiresAt DateTime?
+  piiDigest String?
+  nonce String?
+  erasedFields String?
+  erasedAt DateTime?
+  erasureHash String?
+
+  @@index([type])
+  @@index([actorId])
+  @@index([createdAt])
+  @@index([expiresAt])
+  @@index([hash])
+  @@index([userId, createdAt])
+  @@map("auditEvent")
+}
+
+model AuditHead {
+  id String @id
+  chain String @unique
+  owner String
+  hash String
+  hashExpiresAt DateTime
+  signature String
+  createdAt DateTime
+  updatedAt DateTime
+
+  @@index([updatedAt])
+  @@map("auditHead")
+}

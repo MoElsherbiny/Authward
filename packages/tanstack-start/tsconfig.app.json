@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "isolatedDeclarations": false,
+    "declaration": false,
+    "jsx": "react-jsx"
+  },
+  "include": ["test/app"],
+  "exclude": []
+}

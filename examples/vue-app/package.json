@@ -1,0 +1,30 @@
+{
+  "name": "example-vue",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Authward's prebuilt Vue screens on a Vite app, served by an Express server.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "start": "node src/server.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/node": "workspace:*",
+    "@authward/ui-core": "workspace:*",
+    "@authward/vue-ui": "workspace:*",
+    "@fontsource-variable/cairo": "5.3.1",
+    "express": "^5",
+    "vue": "^3.5.48"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "^6",
+    "vite": "^8.4.4"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "example-fetch",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Authward as one web-standard fetch function, served by Node, Bun or Deno.",
+  "scripts": {
+    "start": "node src/node.ts",
+    "start:bun": "bun run src/bun.ts",
+    "start:deno": "deno run --allow-net --allow-env=PORT,AUTH_SECRET src/deno.ts",
+    "flow": "node src/flow.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/kysely": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@hono/node-server": "^2.1.13",
+    "kysely": "0.29.10"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12"
+  }
+}

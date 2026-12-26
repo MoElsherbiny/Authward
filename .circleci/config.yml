@@ -1,0 +1,467 @@
+# Authward CI on CircleCI. RELEASING.md has the project settings it relies on.
+#
+# Security rules for this file:
+# - No secrets. Nothing here needs one, and no job uses a context, so a build from a
+#   forked pull request has nothing to steal. Keep "Pass secrets to builds from forked
+#   pull requests" off in the project settings.
+# - Every image is pinned to an exact version, every tool download is pinned to a hardcoded
+#   SHA-256 digest in this file, and dependencies install from the frozen lockfile.
+# - No orbs: every step is plain shell in this file, so a review covers all of it.
+
+version: 2.1
+
+executors:
+  node:
+    parameters:
+      version:
+        type: string
+        default: "24.24.0"
+    docker:
+      - image: cimg/node:<< parameters.version >>
+    resource_class: medium
+    environment:
+      TURBO_TELEMETRY_DISABLED: "1"
+
+commands:
+  install_pnpm:
+    description: Install the pnpm version pinned in package.json.
+    steps:
+      - run:
+          name: Install pnpm at the version pinned in package.json
+          command: |
+            version=$(node -p "require('./package.json').packageManager.split('@')[1]")
+            # cimg images run as a user with sudo; the Playwright image runs as root.
+            if [ "$(id -u)" = "0" ]; then run=""; else run="sudo"; fi
+            $run npm install --global --ignore-scripts "pnpm@${version}"
+            pnpm config set store-dir /tmp/pnpm-store
+            pnpm --version
+
+  setup:
+    description: Check out, install the pinned pnpm and install the frozen lockfile.
+    steps:
+      - checkout
+      - install_pnpm
+      - restore_cache:
+          keys:
+            - pnpm-store-v2-{{ arch }}-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-store-v2-{{ arch }}-
+      - run:
+          name: Install dependencies from the frozen lockfile
+          command: pnpm install --frozen-lockfile
+      - save_cache:
+          key: pnpm-store-v2-{{ arch }}-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - /tmp/pnpm-store
+
+  attach_build:
+    description: Bring in the package builds from the build job.
+    steps:
+      - attach_workspace:
+          at: .
+
+  install_checked_binary:
+    description: Download a release binary and verify it against a pinned SHA-256 digest.
+    parameters:
+      url:
+        type: string
+      file:
+        type: string
+      sha256:
+        type: string
+    steps:
+      - run:
+          name: Download << parameters.file >> and verify its pinned SHA-256
+          command: |
+            mkdir -p ~/bin && cd ~/bin
+            curl -sSfL -o "<< parameters.file >>" "<< parameters.url >>/<< parameters.file >>"
+            echo "<< parameters.sha256 >>  << parameters.file >>" | sha256sum -c -
+
+jobs:
+  build:
+    executor: node
+    steps:
+      - setup
+      - run:
+          name: Build every package
+          command: pnpm build
+      - run:
+          name: Code samples in the docs, READMEs and skills compile
+          command: pnpm check:samples
+      - run:
+          name: Runtime check (no Node-only code in web-standard packages)
+          command: pnpm check:runtime
+      - run:
+          name: Size budgets for every browser entry (gzip)
+          command: pnpm check:size
+      - run:
+          name: Pack check (every tarball installs and imports as published)
+          command: pnpm check:pack
+      - persist_to_workspace:
+          root: .
+          paths:
+            - packages/*/dist
+
+  lint:
+    executor: node
+    steps:
+      - setup
+      - run:
+          name: Lint and format (Biome)
+          command: pnpm lint
+      - run:
+          name: 250-line rule
+          command: pnpm check:lines
+      - run:
+          name: Agent skills, JSR config and API reference match the source
+          command: pnpm check:skills && pnpm check:jsr && pnpm check:reference
+      - run:
+          name: Links in every Markdown file
+          command: pnpm check:links
+      - run:
+          name: Unused files, exports and dependencies (Knip)
+          command: pnpm knip
+      - when:
+          condition:
+            not:
+              equal: [main, << pipeline.git.branch >>]
+          steps:
+            - run:
+                name: Every change has a changeset
+                command: |
+                  git fetch origin main
+                  pnpm changeset:status --since=origin/main
+
+  typecheck:
+    executor: node
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Typecheck every package
+          command: pnpm typecheck
+
+  test:
+    parameters:
+      node:
+        type: string
+    executor:
+      name: node
+      version: << parameters.node >>
+    parallelism: 3
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Unit and integration tests, split across containers by timing
+          command: |
+            mkdir -p reports/junit
+            circleci tests glob \
+              "packages/*/src/**/*.test.{ts,tsx,mts,mjs}" \
+              "packages/*/test/**/*.test.{ts,tsx,mts,mjs}" \
+              "tooling/*/**/*.test.{ts,mjs}" \
+              | grep -v node_modules \
+              | circleci tests run --split-by=timings --timings-type=filename \
+                  --command="node tooling/ci/test-shard.mjs"
+      - store_test_results:
+          path: reports/junit
+      - store_artifacts:
+          path: reports/junit
+          destination: junit
+
+  databases:
+    docker: &database-images
+      - image: cimg/node:24.24.0
+      - image: cimg/postgres:17.12
+        environment:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: authward-ci
+          POSTGRES_DB: authward
+      - image: cimg/mysql:8.4.13
+        environment:
+          MYSQL_ROOT_PASSWORD: authward-ci
+          MYSQL_DATABASE: authward
+      - image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+        environment:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Authward-ci-2026
+      # Transactions need a replica set, so MongoDB starts as one and the job initiates it.
+      - image: mongo:8.0.40
+        command: ["--replSet", "rs0", "--bind_ip_all"]
+    # SQL Server needs 2 GB of memory on its own.
+    resource_class: large
+    environment: &database-env
+      TURBO_TELEMETRY_DISABLED: "1"
+      # Throwaway passwords for containers that live for one job. They are not secrets.
+      POSTGRES_URL: postgres://postgres:authward-ci@127.0.0.1:5432/authward
+      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward
+      MSSQL_PASSWORD: Authward-ci-2026
+      MSSQL_HOST: 127.0.0.1
+      MONGODB_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      REQUIRE_DATABASES: "1"
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Wait for PostgreSQL, MySQL and SQL Server protocol readiness
+          command: node tooling/ci/wait-for-dbs.mjs
+      - run:
+          name: Start the MongoDB replica set
+          command: node .circleci/scripts/mongo-replica.mjs
+      # The adapters share one MySQL database, so they run one at a time.
+      - run:
+          name: Adapter suites against PostgreSQL, MySQL, SQL Server and MongoDB
+          command: >-
+            pnpm turbo run test --concurrency=1
+            --filter=@authward/kysely --filter=@authward/drizzle
+            --filter=@authward/prisma --filter=@authward/mongodb
+            --filter=@authward/database-tests
+
+  coverage:
+    docker: *database-images
+    resource_class: large
+    environment: *database-env
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Wait for PostgreSQL, MySQL and SQL Server protocol readiness
+          command: node tooling/ci/wait-for-dbs.mjs
+      - run:
+          name: Start the MongoDB replica set
+          command: node .circleci/scripts/mongo-replica.mjs
+      # Avoid overlapping adapters sharing one database.
+      - run:
+          name: Coverage floors per package (90% core, JWT, passkey, SAML and 80% elsewhere)
+          command: pnpm test:coverage --no-file-parallelism --coverage.reportOnFailure --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=html
+      - store_test_results:
+          path: reports/junit
+      - store_artifacts:
+          path: coverage
+          destination: coverage
+
+  e2e:
+    executor: node
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Build the Next.js and Vue examples
+          command: >-
+            pnpm --dir examples/next-app build &&
+            pnpm --dir examples/vue-app typecheck &&
+            pnpm --dir examples/vue-app build
+      # Playwright's request API needs no browser, so none is installed.
+      - run:
+          name: Sign-up, sign-in, protected page and sign-out in every example
+          command: pnpm --dir examples/e2e test:e2e
+      - store_test_results:
+          path: examples/e2e/test-results
+      - store_artifacts:
+          path: examples/e2e/test-results
+          destination: e2e
+
+  runtimes:
+    executor: node
+    steps:
+      - setup
+      - attach_build
+      - install_checked_binary:
+          url: https://github.com/oven-sh/bun/releases/download/bun-v1.5.0
+          file: bun-linux-x64.zip
+          sha256: a88270d43012c3dd0bf41f1977af753851c383b179c889ae1dba822c43533b8e
+      - install_checked_binary:
+          url: https://github.com/denoland/deno/releases/download/v2.9.10
+          file: deno-x86_64-unknown-linux-gnu.zip
+          sha256: 8ce63c0f2940d01c56d01c24669876398f2308ace98791f0648e882e09cb2b63
+      # Real HTTP, the real scrypt hasher and a SQLite file. See examples/fetch-app/src/flow.ts.
+      - run:
+          name: Whole sign-in flow on Bun, with bun:sqlite
+          command: |
+            unzip -q ~/bin/bun-linux-x64.zip -d ~/bin
+            ~/bin/bun-linux-x64/bun examples/fetch-app/src/flow.ts
+      - run:
+          name: Whole sign-in flow on Deno, with node:sqlite
+          command: |
+            unzip -q ~/bin/deno-x86_64-unknown-linux-gnu.zip -d ~/bin
+            ~/bin/deno run --allow-net --allow-env --allow-read --allow-write \
+              examples/fetch-app/src/flow.ts
+
+  latency:
+    executor: node
+    steps:
+      - setup
+      - run:
+          name: Median sign-in and session latency within budget
+          command: |
+            mkdir -p reports
+            pnpm --filter @authward/core bench | tee reports/latency.log
+            grep '^latency ' reports/latency.log | sed 's/^latency //' > reports/latency.json
+      - store_artifacts:
+          path: reports
+          destination: latency
+
+  browsers:
+    # The official Playwright image ships Chromium, Firefox and WebKit with their system
+    # libraries. Its tag matches @playwright/test in pnpm-lock.yaml, and the digest pins the
+    # exact image, so a re-pushed tag can't change what runs.
+    docker:
+      - image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+    resource_class: large
+    environment:
+      TURBO_TELEMETRY_DISABLED: "1"
+    steps:
+      - setup
+      - attach_build
+      - run:
+          name: Build the Next.js example
+          command: pnpm --dir examples/next-app build
+      - run:
+          name: Sign-up and sign-in screens in Chromium, Firefox and WebKit
+          command: pnpm --dir examples/e2e test:browser
+      - store_test_results:
+          path: examples/e2e/test-results
+      - store_artifacts:
+          path: examples/e2e/test-results
+          destination: browsers
+
+  mutation:
+    executor: node
+    resource_class: large
+    steps:
+      - setup
+      - restore_cache:
+          keys:
+            - stryker-incremental-v1-{{ .Branch }}-
+            - stryker-incremental-v1-main-
+      - run:
+          name: Mutation tests on core's crypto, cookie, CSRF, session and password code
+          command: pnpm --filter @authward/core test:mutation --concurrency 4
+          no_output_timeout: 30m
+      - save_cache:
+          key: stryker-incremental-v1-{{ .Branch }}-{{ .Revision }}
+          paths:
+            - packages/core/reports/stryker-incremental.json
+      - store_artifacts:
+          path: packages/core/reports/mutation
+          destination: mutation
+
+  secret-scan:
+    executor: node
+    steps:
+      - checkout
+      - install_checked_binary:
+          url: https://github.com/gitleaks/gitleaks/releases/download/v8.28.0
+          file: gitleaks_8.28.0_linux_x64.tar.gz
+          sha256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+      # Secrets stay in history after a delete, so every commit is scanned.
+      - run:
+          name: Scan every commit for secrets
+          command: |
+            tar -xzf ~/bin/gitleaks_8.28.0_linux_x64.tar.gz -C ~/bin gitleaks
+            mkdir -p reports
+            ~/bin/gitleaks git --redact --no-banner --exit-code 1 \
+              --report-format json --report-path reports/gitleaks.json .
+      - store_artifacts:
+          path: reports
+          destination: secret-scan
+
+  dependency-audit:
+    executor: node
+    steps:
+      - checkout
+      - install_pnpm
+      - run:
+          name: Audit dependencies for known vulnerabilities
+          command: pnpm audit --audit-level high
+      - install_checked_binary:
+          url: https://github.com/google/osv-scanner/releases/download/v2.7.1
+          file: osv-scanner_linux_amd64
+          sha256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+      - run:
+          name: Check the lockfile against the OSV database
+          command: |
+            chmod +x ~/bin/osv-scanner_linux_amd64
+            ~/bin/osv-scanner_linux_amd64 scan source --lockfile pnpm-lock.yaml
+
+  static-analysis:
+    docker:
+      - image: cimg/python:3.13.18
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Install Semgrep CE (pinned)
+          command: |
+            python -m venv ~/semgrep
+            ~/semgrep/bin/pip install --quiet "semgrep==1.189.0"
+      - run:
+          name: Scan the source for security bugs
+          command: >-
+            mkdir -p reports/semgrep &&
+            ~/semgrep/bin/semgrep scan --metrics=off --error --severity ERROR
+            --config p/typescript --config p/javascript --config p/owasp-top-ten
+            --config p/secrets --config p/jwt --config p/xss
+            --exclude test --exclude '*.test.ts' --exclude examples --exclude dist
+            --junit-xml --output reports/semgrep/semgrep.xml
+            packages
+      - store_test_results:
+          path: reports/semgrep
+
+workflows:
+  # Every push and pull request. No job here reads a secret or a context.
+  ci:
+    when:
+      not:
+        equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+    jobs:
+      - build
+      - lint
+      - secret-scan
+      - dependency-audit
+      - static-analysis
+      - typecheck:
+          requires: [build]
+      - test:
+          name: test-node-<< matrix.node >>
+          matrix:
+            parameters:
+              node: ["22.24.0", "24.24.0", "26.15.1"]
+          requires: [build]
+      - coverage:
+          requires: [build]
+      - databases:
+          requires: [build]
+      - e2e:
+          requires: [build]
+      - runtimes:
+          requires: [build]
+      - browsers:
+          requires: [build]
+      - latency
+
+  # A nightly run catches advisories published after the last push. Set the schedule in
+  # Project Settings > Triggers; see RELEASING.md.
+  nightly:
+    when:
+      equal: [scheduled_pipeline, << pipeline.trigger_source >>]
+    jobs:
+      - secret-scan
+      - dependency-audit
+      - static-analysis
+      - build
+      - test:
+          name: test-node-<< matrix.node >>
+          matrix:
+            parameters:
+              node: ["22.24.0", "24.24.0", "26.15.1"]
+          requires: [build]
+      - databases:
+          requires: [build]
+      - e2e:
+          requires: [build]
+      - runtimes:
+          requires: [build]
+      - browsers:
+          requires: [build]
+      - latency
+      - mutation

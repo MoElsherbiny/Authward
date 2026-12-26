@@ -1,0 +1,22 @@
+{
+  "name": "@authward/ui-core",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./locales/de": "./src/locales/de.ts",
+    "./locales/es": "./src/locales/es.ts",
+    "./locales/fr": "./src/locales/fr.ts",
+    "./locales/pt": "./src/locales/pt.ts"
+  },
+  "publish": {
+    "include": ["src/**", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/*.test-d.ts",
+      "src/**/*.test-d.tsx",
+      "test/**"
+    ]
+  }
+}

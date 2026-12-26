@@ -1,0 +1,16 @@
+@theme inline {
+  --color-ag-bg: var(--ag-bg);
+  --color-ag-fg: var(--ag-fg);
+  --color-ag-muted: var(--ag-muted);
+  --color-ag-border: var(--ag-border);
+  --color-ag-input-bg: var(--ag-input-bg);
+  --color-ag-input-border: var(--ag-input-border);
+  --color-ag-accent: var(--ag-accent);
+  --color-ag-accent-fg: var(--ag-accent-fg);
+  --color-ag-danger: var(--ag-danger);
+  --color-ag-danger-fg: var(--ag-danger-fg);
+  --color-ag-success: var(--ag-success);
+  --color-ag-ring: var(--ag-ring);
+  --radius-ag: var(--ag-radius);
+  --font-ag: var(--ag-font);
+}

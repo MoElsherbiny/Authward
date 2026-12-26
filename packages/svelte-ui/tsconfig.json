@@ -1,0 +1,12 @@
+{
+  "extends": "@authward/tsconfig/base.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": ["src", "test"],
+  "contentMappers": [
+    {
+      "package": "@sveltejs/ts-content-mapper"
+    }
+  ]
+}

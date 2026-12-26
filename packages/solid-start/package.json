@@ -1,0 +1,71 @@
+{
+  "name": "@authward/solid-start",
+  "version": "0.0.0",
+  "private": true,
+  "description": "SolidStart integration: API route handlers, session reads and cookies for server functions.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "solid-start",
+    "solidjs",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/solid-start"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.app.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "@solidjs/start": ">=2 <3"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/start": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@solidjs/router": "^0.16.0",
+    "@solidjs/start": "^2.2.5",
+    "solid-js": "^1.9.15",
+    "vite": "^8.4.4"
+  }
+}

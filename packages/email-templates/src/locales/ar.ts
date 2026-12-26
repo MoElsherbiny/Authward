@@ -1,0 +1,135 @@
+import type { LocaleDefinition } from './types'
+
+const ignore = 'إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة.'
+const notYou = 'إذا لم تكن أنت، غيّر كلمة المرور وتواصل مع دعم {appName} فورًا.'
+
+/** Arabic, written right to left. */
+export const ar: LocaleDefinition = {
+  code: 'ar',
+  dir: 'rtl',
+  fontFamily: "Tahoma, 'Segoe UI', 'Noto Sans Arabic', Arial, sans-serif",
+  messages: {
+    common: {
+      greeting: 'مرحبًا {name}،',
+      greetingNoName: 'مرحبًا،',
+      linkFallback: 'إذا لم يعمل الزر، انسخ هذا الرابط في المتصفح:',
+      footer: 'أُرسلت من {appName}',
+    },
+    emails: {
+      verifyEmail: {
+        subject: 'أكّد بريدك الإلكتروني في {appName}',
+        preheader: 'نقرة واحدة لتأكيد بريدك الإلكتروني.',
+        heading: 'أكّد بريدك الإلكتروني',
+        body: ['أكّد أن هذا بريدك الإلكتروني لإكمال إعداد حسابك.'],
+        action: 'تأكيد البريد',
+        expiry: 'يعمل هذا الرابط لمدة {minutes} دقيقة.',
+        footnote: ignore,
+      },
+      magicLink: {
+        subject: 'رابط تسجيل الدخول إلى {appName}',
+        preheader: 'استخدم هذا الرابط لتسجيل الدخول.',
+        heading: 'سجّل الدخول إلى {appName}',
+        body: ['استخدم الزر أدناه لتسجيل الدخول. يعمل الرابط مرة واحدة فقط.'],
+        action: 'تسجيل الدخول',
+        expiry: 'يعمل هذا الرابط لمدة {minutes} دقيقة.',
+        footnote: ignore,
+      },
+      otp: {
+        subject: 'رمزك في {appName} هو {code}',
+        preheader: 'رمز الاستخدام لمرة واحدة بالداخل.',
+        heading: 'رمز التحقق',
+        body: ['أدخل هذا الرمز للمتابعة. لا تشاركه مع أي شخص.'],
+        expiry: 'يعمل هذا الرمز لمدة {minutes} دقيقة.',
+        footnote: ignore,
+      },
+      passwordReset: {
+        subject: 'إعادة تعيين كلمة المرور في {appName}',
+        preheader: 'استخدم هذا الرابط لاختيار كلمة مرور جديدة.',
+        heading: 'إعادة تعيين كلمة المرور',
+        body: ['طلب أحدهم إعادة تعيين كلمة المرور لحسابك.'],
+        action: 'اختر كلمة مرور جديدة',
+        expiry: 'يعمل هذا الرابط لمدة {minutes} دقيقة.',
+        footnote: ignore,
+      },
+      invitation: {
+        subject: 'دعاك {inviterName} للانضمام إلى {organizationName}',
+        preheader: 'انضم إلى {organizationName} على {appName}.',
+        heading: 'انضم إلى {organizationName}',
+        body: ['دعاك {inviterName} للانضمام إلى {organizationName} بدور {role}.'],
+        action: 'قبول الدعوة',
+        expiry: 'تعمل هذه الدعوة لمدة {days} يوم.',
+        footnote: 'إذا لم تكن تتوقع هذه الدعوة، يمكنك تجاهل هذه الرسالة.',
+      },
+      newDevice: {
+        subject: 'تسجيل دخول جديد إلى حسابك في {appName}',
+        preheader: 'لاحظنا تسجيل دخول من جهاز جديد.',
+        heading: 'تسجيل دخول جديد',
+        body: ['تم تسجيل الدخول إلى حسابك من {device}.', 'الوقت: {time}. المكان: {location}.'],
+        action: 'راجع الجلسات',
+        footnote: notYou,
+      },
+      passwordChanged: {
+        subject: 'تم تغيير كلمة المرور في {appName}',
+        preheader: 'تم تغيير كلمة المرور الآن.',
+        heading: 'تم تغيير كلمة المرور',
+        body: ['تم تغيير كلمة المرور لحسابك.'],
+        footnote: notYou,
+      },
+      emailChangeRequested: {
+        subject: 'طلب تغيير بريدك الإلكتروني في {appName}',
+        preheader: 'طلب أحدهم تغيير البريد الإلكتروني لحسابك.',
+        heading: 'طلب تغيير البريد الإلكتروني',
+        body: ['طلب أحدهم تغيير البريد الإلكتروني لحسابك إلى {newEmail}.'],
+        footnote: notYou,
+      },
+      changeEmailConfirmation: {
+        subject: 'أكّد تغيير بريدك الإلكتروني في {appName}',
+        preheader: 'أكّد أنك تريد تغيير بريدك الإلكتروني.',
+        heading: 'تأكيد تغيير البريد الإلكتروني',
+        body: [
+          'طلب أحدهم تغيير البريد الإلكتروني لحسابك إلى {newEmail}. استخدم الزر أدناه لتأكيد هذا التغيير.',
+        ],
+        action: 'تأكيد تغيير البريد',
+        expiry: 'يعمل هذا الرابط لمدة {minutes} دقيقة.',
+        footnote: notYou,
+      },
+      emailChanged: {
+        subject: 'تم تغيير بريدك الإلكتروني في {appName}',
+        preheader: 'تم تغيير البريد الإلكتروني لحسابك.',
+        heading: 'تم تغيير البريد الإلكتروني',
+        body: ['البريد الإلكتروني لحسابك الآن هو {newEmail}.'],
+        footnote: notYou,
+      },
+      accountLinked: {
+        subject: 'طريقة جديدة لتسجيل الدخول إلى {appName}',
+        preheader: 'تم ربط مزود تسجيل دخول بحسابك.',
+        heading: 'تم ربط مزود تسجيل الدخول',
+        body: ['يمكن الآن الدخول إلى حسابك عن طريق {provider}.'],
+        footnote: notYou,
+      },
+      accountUnlinked: {
+        subject: 'تمت إزالة طريقة لتسجيل الدخول إلى {appName}',
+        preheader: 'تمت إزالة مزود تسجيل دخول من حسابك.',
+        heading: 'تمت إزالة مزود تسجيل الدخول',
+        body: ['لم يعد من الممكن الدخول إلى حسابك عن طريق {provider}.'],
+        footnote: notYou,
+      },
+      deleteAccount: {
+        subject: 'أكّد حذف حسابك في {appName}',
+        preheader: 'أكّد أنك تريد حذف حسابك.',
+        heading: 'حذف حسابك',
+        body: ['طلب أحدهم حذف حسابك. سيؤدي ذلك إلى حذف بياناتك ولا يمكن التراجع عنه.'],
+        action: 'احذف حسابي',
+        expiry: 'يعمل هذا الرابط لمدة {minutes} دقيقة.',
+        footnote: 'إذا أردت الاحتفاظ بحسابك، تجاهل هذه الرسالة ولن يتغير شيء.',
+      },
+      accountDeleted: {
+        subject: 'تم حذف حسابك في {appName}',
+        preheader: 'تم حذف حسابك وبياناته.',
+        heading: 'تم حذف الحساب',
+        body: ['تم حذف حسابك. شكرًا لاستخدامك {appName}.'],
+        footnote: 'إذا لم تقم بذلك، تواصل مع دعم {appName} فورًا.',
+      },
+    },
+  },
+}

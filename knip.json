@@ -1,0 +1,55 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "entry": [".circleci/scripts/*.mjs", "tooling/{ci,release}/*.mjs"],
+      "ignoreDependencies": ["mongodb", "pg", "mysql2", "tedious"]
+    },
+    "packages/cli": {
+      "entry": ["test/fixtures/**/*.ts"],
+      "ignoreDependencies": ["astro", "server-only"],
+      "ignoreUnresolved": ["\\$env/.*", "\\$lib/.*", "\\./generated/.*"]
+    },
+    "packages/workers": {
+      "entry": ["test/fixtures/*.ts"]
+    },
+    "packages/native-ui": {
+      "ignoreDependencies": ["react-native-web"]
+    },
+    "packages/astro": {
+      "entry": ["test/app/src/**/*.{ts,tsx}"]
+    },
+    "packages/solid-start": {
+      "entry": ["test/app/src/**/*.{ts,tsx}"]
+    },
+    "packages/sveltekit": {
+      "entry": ["test/app/src/**/*.{ts,tsx}"]
+    },
+    "packages/tanstack-start": {
+      "entry": ["test/app/src/**/*.{ts,tsx}"]
+    },
+    "examples/fetch-app": {
+      "entry": ["src/deno.ts"]
+    },
+    "tooling/reference": {
+      "entry": ["samples/*.ts"]
+    },
+    "tooling/pack-check": {
+      "entry": ["setup-run.mjs"],
+      "ignoreDependencies": [
+        "@libsql/.*",
+        "@prisma/.*",
+        "prisma",
+        "@types/.*",
+        "drizzle-.*",
+        "express",
+        "fastify",
+        "hono",
+        "koa",
+        "kysely",
+        "react"
+      ]
+    }
+  }
+}

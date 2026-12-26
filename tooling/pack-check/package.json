@@ -1,0 +1,44 @@
+{
+  "name": "@authward/pack-check",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Packs every package the way npm would and fails when its manifest or tarball would break an install.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-socket": "0.3.4",
+    "@libsql/client": "0.17.4",
+    "@libsql/kysely-libsql": "0.4.1",
+    "@prisma/adapter-libsql": "7.10.1",
+    "@prisma/adapter-mariadb": "7.10.1",
+    "@prisma/adapter-mssql": "7.10.1",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/express": "^5.0.6",
+    "@types/koa": "^3.0.6",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "better-sqlite3": "13.2.0",
+    "drizzle-kit": "0.31.11",
+    "drizzle-orm": "0.45.4",
+    "express": "^5.3.0",
+    "fastify": "^5.12.10",
+    "hono": "^5.0.3",
+    "koa": "^3.3.1",
+    "kysely": "0.29.10",
+    "mongodb": "7.10.1",
+    "mysql2": "3.27.0",
+    "pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "react": "^19.3.1"
+  }
+}

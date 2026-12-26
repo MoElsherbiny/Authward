@@ -1,0 +1,67 @@
+{
+  "name": "@authward/adonisjs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "AdonisJS integration: a route handler, a session middleware and a route guard.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "adonisjs",
+    "middleware",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/adonisjs"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/node": "workspace:^"
+  },
+  "peerDependencies": {
+    "@adonisjs/core": ">=6.2 <8",
+    "@authward/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@adonisjs/core": "^7.7.2",
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@types/node": "26.6.12"
+  }
+}

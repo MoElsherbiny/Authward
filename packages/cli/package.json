@@ -1,0 +1,73 @@
+{
+  "name": "@authward/cli",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Command line tools: generate schemas, run migrations and create secrets.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "cli",
+    "migrations",
+    "schema",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/cli"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "bin": {
+    "authward": "./dist/bin.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:^",
+    "@authward/kysely": "workspace:^",
+    "@authward/prisma": "workspace:^",
+    "@clack/prompts": "^1.9.0",
+    "jiti": "^2.7.0",
+    "kysely": "^0.29.10"
+  },
+  "devDependencies": {
+    "@authward/drizzle": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@electric-sql/pglite": "0.6.3",
+    "@types/node": "26.6.12",
+    "drizzle-orm": "0.45.4",
+    "vitest": "5.1.2"
+  }
+}

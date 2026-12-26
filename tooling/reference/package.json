@@ -1,0 +1,27 @@
+{
+  "name": "@authward/reference",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds the API reference in docs/reference from the source, and fails when it is stale or anything public is undocumented.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/devtools": "workspace:*",
+    "@authward/expo": "workspace:*",
+    "@authward/jwt": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/passkey": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/saml": "workspace:*",
+    "@authward/stripe": "workspace:*",
+    "@tanstack/react-router": "^1.171.0"
+  }
+}

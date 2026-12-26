@@ -1,0 +1,67 @@
+{
+  "name": "@authward/elysia",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Elysia integration: a plugin that serves the auth routes, reads the session and guards routes.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "elysia",
+    "bun",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/elysia"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^",
+    "elysia": ">=1.4.24 <2"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/test-utils": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "@sinclair/typebox": "0.34.52",
+    "elysia": "^1.4.34",
+    "exact-mirror": "0.2.9",
+    "file-type": "22.4.0",
+    "openapi-types": "13.1.1"
+  }
+}

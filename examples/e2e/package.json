@@ -1,0 +1,16 @@
+{
+  "name": "example-e2e",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "Playwright tests that run sign-up, sign-in, a protected page and sign-out against every example app.",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test",
+    "test:browser": "playwright test --config playwright.browser.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "26.6.12"
+  }
+}

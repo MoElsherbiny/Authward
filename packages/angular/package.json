@@ -1,0 +1,71 @@
+{
+  "name": "@authward/angular",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Angular binding: a provider, a session signal, route guards and an HTTP interceptor, with server rendering.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "angular",
+    "signals",
+    "guards",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/angular"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=20 <23",
+    "@angular/core": ">=20 <23",
+    "@angular/router": ">=20 <23",
+    "@authward/client": "workspace:^"
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
+    "@angular/router": "^22.3.4",
+    "@authward/client": "workspace:*",
+    "@authward/core": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "happy-dom": "^21.0.4",
+    "rxjs": "^7.8.2"
+  }
+}

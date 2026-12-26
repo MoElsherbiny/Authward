@@ -1,0 +1,65 @@
+{
+  "name": "@authward/dashboard",
+  "version": "0.0.0",
+  "private": true,
+  "description": "An admin dashboard you mount at a route: users, sessions, organizations, API keys and the audit log, behind the admin role and a second-factor check.",
+  "keywords": [
+    "authward",
+    "auth",
+    "authentication",
+    "admin",
+    "dashboard",
+    "audit-log",
+    "typescript"
+  ],
+  "author": "MoElsherbiny",
+  "license": "MIT",
+  "homepage": "https://authward.buildwithsherbo.com",
+  "bugs": {
+    "url": "https://github.com/MoElsherbiny/Authward/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MoElsherbiny/Authward.git",
+    "directory": "packages/dashboard"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "skill",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.test.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@authward/core": "workspace:^"
+  },
+  "devDependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/memory": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "@authward/tsconfig": "workspace:*",
+    "axe-core": "^4.14.1",
+    "happy-dom": "^21.0.4",
+    "vitest": "5.1.2"
+  }
+}

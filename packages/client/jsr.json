@@ -1,0 +1,23 @@
+{
+  "name": "@authward/client",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./one-tap": "./src/one-tap.ts",
+    "./react": "./src/react.ts",
+    "./vue": "./src/vue.ts",
+    "./svelte": "./src/svelte.ts",
+    "./solid": "./src/solid.ts"
+  },
+  "publish": {
+    "include": ["src/**", "README.md", "LICENSE"],
+    "exclude": [
+      "src/**/*.test.ts",
+      "src/**/*.test.tsx",
+      "src/**/*.test-d.ts",
+      "src/**/*.test-d.tsx",
+      "test/**"
+    ]
+  }
+}

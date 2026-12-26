@@ -1,0 +1,28 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "format": false,
+  "commit": false,
+  "fixed": [["@authward/*"]],
+  "linked": [],
+  "access": "restricted",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
+  "ignore": [
+    "@authward/database-tests",
+    "@authward/gallery",
+    "@authward/jsr-tool",
+    "@authward/line-check",
+    "@authward/link-check",
+    "@authward/pack-check",
+    "@authward/reference",
+    "@authward/runtime-check",
+    "@authward/size-check",
+    "@authward/skills-tool",
+    "@authward/tsconfig"
+  ]
+}

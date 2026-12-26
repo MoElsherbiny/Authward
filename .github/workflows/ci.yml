@@ -1,0 +1,368 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Nightly security & static-analysis scan catches newly published advisories.
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  lint-and-build:
+    name: Lint, build and pack
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Changesets compares against main, so fetch the full history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .turbo
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Lint and format
+        run: pnpm lint
+      - name: 250-line rule
+        run: pnpm check:lines
+      - name: Agent skills, JSR config and API reference match the source
+        run: pnpm check:skills && pnpm check:jsr && pnpm check:reference
+      - name: Links in every Markdown file
+        run: pnpm check:links
+      - name: Unused files, exports and dependencies (Knip)
+        run: pnpm knip
+      - name: Build
+        run: pnpm build
+      - name: Code samples in the docs, READMEs and skills compile
+        run: pnpm check:samples
+      - name: Runtime check (no Node-only code in web-standard packages)
+        run: pnpm check:runtime
+      - name: Size budgets for every browser entry (gzip)
+        run: pnpm check:size
+      - name: Pack check (every tarball installs and imports as published)
+        run: pnpm check:pack
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Latency budgets
+        run: pnpm --filter @authward/core bench
+      - name: Changesets dry run
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: pnpm changeset:status --since="origin/$BASE_REF"
+
+  test:
+    name: Tests (Node.js ${{ matrix.node }})
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5.1.0
+        with:
+          path: .turbo
+          key: turbo-node${{ matrix.node }}-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            turbo-node${{ matrix.node }}-${{ runner.os }}-
+            turbo-${{ runner.os }}-
+      - run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      - name: Test
+        run: pnpm test
+
+  runtimes:
+    name: Whole sign-in flow on Bun and Deno
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.9.10
+      - run: pnpm install --frozen-lockfile
+      - name: Build the packages the example uses
+        run: pnpm --filter "example-fetch^..." build
+      # Real HTTP, the real scrypt hasher and a SQLite file. See examples/fetch-app/src/flow.ts.
+      - name: Bun, with bun:sqlite
+        run: bun examples/fetch-app/src/flow.ts
+      - name: Deno, with node:sqlite
+        run: >-
+          deno run --allow-net --allow-env --allow-read --allow-write
+          examples/fetch-app/src/flow.ts
+
+  databases:
+    name: Database adapters
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: authward-ci
+          POSTGRES_DB: authward
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4.13
+        env:
+          MYSQL_ROOT_PASSWORD: authward-ci
+          MYSQL_DATABASE: authward
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pauthward-ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Authward-ci-2026
+        ports: ["1433:1433"]
+    env:
+      POSTGRES_URL: postgres://postgres:authward-ci@127.0.0.1:5432/authward
+      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward
+      MSSQL_PASSWORD: Authward-ci-2026
+      MSSQL_HOST: 127.0.0.1
+      MONGODB_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      # A missing URL fails the suite instead of skipping it.
+      REQUIRE_DATABASES: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Transactions need a replica set, which a service container can't start.
+      - name: Start MongoDB container with replica set enabled
+        run: docker run -d --name mongo -p 27017:27017 mongo:8.0.40 --replSet rs0 --bind_ip_all
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Wait for PostgreSQL, MySQL and SQL Server protocol readiness
+        run: node tooling/ci/wait-for-dbs.mjs
+      - name: Initiate MongoDB replica set
+        run: node .circleci/scripts/mongo-replica.mjs
+      # The adapters share one MySQL database, so run them one at a time.
+      - name: Adapter suites against PostgreSQL, MySQL, SQL Server and MongoDB
+        run: >-
+          pnpm turbo run test --concurrency=1
+          --filter=@authward/kysely --filter=@authward/drizzle
+          --filter=@authward/prisma --filter=@authward/mongodb
+          --filter=@authward/database-tests
+
+  coverage:
+    name: Coverage floors
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17.12
+        env:
+          POSTGRES_PASSWORD: authward-ci
+          POSTGRES_DB: authward
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 20
+      mysql:
+        image: mysql:8.4.13
+        env:
+          MYSQL_ROOT_PASSWORD: authward-ci
+          MYSQL_DATABASE: authward
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "mysqladmin ping -h 127.0.0.1 -pauthward-ci"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Authward-ci-2026
+        ports: ["1433:1433"]
+    env:
+      POSTGRES_URL: postgres://postgres:authward-ci@127.0.0.1:5432/authward
+      MYSQL_URL: mysql://root:authward-ci@127.0.0.1:3306/authward
+      MSSQL_PASSWORD: Authward-ci-2026
+      MSSQL_HOST: 127.0.0.1
+      MONGODB_URL: mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true
+      REQUIRE_DATABASES: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start MongoDB container with replica set enabled
+        run: docker run -d --name mongo -p 27017:27017 mongo:8.0.40 --replSet rs0 --bind_ip_all
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Wait for PostgreSQL, MySQL and SQL Server protocol readiness
+        run: node tooling/ci/wait-for-dbs.mjs
+      - name: Initiate MongoDB replica set
+        run: node .circleci/scripts/mongo-replica.mjs
+      - name: Coverage floors with real database services
+        run: pnpm test:coverage --no-file-parallelism --coverage.reportOnFailure
+
+  security:
+    name: Secret scan and dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITLEAKS_VERSION: 8.28.0
+      GITLEAKS_SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+      OSV_VERSION: 2.7.1
+      OSV_SHA256: fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Secrets stay in history after a delete, so scan every commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install gitleaks and verify its pinned SHA-256
+        run: |
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          file="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o "$file" "$base/$file"
+          echo "${GITLEAKS_SHA256}  ${file}" | sha256sum -c -
+          tar -xzf "$file" gitleaks
+      - name: Scan every commit for secrets
+        run: '"$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose --exit-code 1 .'
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Audit for known vulnerabilities
+        run: pnpm audit --audit-level high
+      - name: Install OSV-Scanner and verify its pinned SHA-256
+        run: |
+          base="https://github.com/google/osv-scanner/releases/download/v${OSV_VERSION}"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o osv-scanner_linux_amd64 "$base/osv-scanner_linux_amd64"
+          echo "${OSV_SHA256}  osv-scanner_linux_amd64" | sha256sum -c -
+          chmod +x osv-scanner_linux_amd64
+      - name: Check the lockfile against the OSV database
+        run: '"$RUNNER_TEMP/osv-scanner_linux_amd64" scan source --lockfile pnpm-lock.yaml'
+
+  static-analysis:
+    name: Static analysis (Semgrep CE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.13"
+      - run: pipx install semgrep==1.189.0
+      - name: Scan the source for security bugs
+        run: >-
+          semgrep scan --metrics=off --error --severity ERROR
+          --config p/typescript --config p/javascript --config p/owasp-top-ten
+          --config p/secrets --config p/jwt --config p/xss
+          --exclude test --exclude '*.test.ts' --exclude examples --exclude dist
+          packages
+
+  examples:
+    name: Example apps (Playwright)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build
+      - name: Build the Next.js and Vue examples
+        run: |
+          pnpm --dir examples/next-app build
+          pnpm --dir examples/vue-app typecheck
+          pnpm --dir examples/vue-app build
+      # Playwright's request API needs no browser, so nothing else is installed.
+      - name: Sign-up, sign-in, protected page and sign-out in every example
+        env:
+          CI: "true"
+        run: pnpm --dir examples/e2e test:e2e
+
+  windows:
+    name: Windows smoke tests
+    if: github.event_name != 'schedule'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build packages
+        run: pnpm build
+      - name: CLI, core, server and tooling suites on Windows
+        run: >-
+          pnpm turbo run test
+          --filter=@authward/cli --filter=@authward/core
+          --filter=@authward/dashboard --filter=@authward/expo
+          --filter=@authward/fastify --filter=@authward/saml
+          --filter=@authward/line-check --filter=@authward/runtime-check

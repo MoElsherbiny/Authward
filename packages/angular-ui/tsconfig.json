@@ -1,0 +1,5 @@
+{
+  "extends": "@authward/tsconfig/base.json",
+  "compilerOptions": { "types": [], "experimentalDecorators": true },
+  "include": ["src", "test"]
+}

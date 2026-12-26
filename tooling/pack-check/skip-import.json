@@ -1,0 +1,6 @@
+{
+  "@authward/angular": "Angular injectables need the Angular compiler; its own tests run them through it.",
+  "@authward/angular-ui": "Angular components need the Angular compiler; its own tests run them through it.",
+  "@authward/native-ui": "React Native ships Flow syntax that only Metro or Babel can load.",
+  "@authward/svelte-ui": "Svelte components ship as .svelte files for the app's Svelte compiler."
+}

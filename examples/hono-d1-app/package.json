@@ -1,0 +1,26 @@
+{
+  "name": "example-hono-d1",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "description": "A Cloudflare Workers starter with Hono and D1, email links and a custom user field.",
+  "scripts": {
+    "db:generate": "authward generate --adapter drizzle --provider sqlite --yes && drizzle-kit generate",
+    "db:migrate": "wrangler d1 migrations apply DB --local",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@authward/core": "workspace:*",
+    "@authward/drizzle": "workspace:*",
+    "@authward/plugins": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "^5"
+  },
+  "devDependencies": {
+    "@authward/cli": "workspace:*",
+    "drizzle-kit": "0.31.11",
+    "wrangler": "^4.175.0"
+  }
+}

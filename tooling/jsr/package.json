@@ -1,0 +1,13 @@
+{
+  "name": "@authward/jsr-tool",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Writes each runtime-neutral package's jsr.json from its package.json, for a later JSR release.",
+  "exports": {
+    ".": "./config.mjs"
+  },
+  "scripts": {
+    "test": "vitest run"
+  }
+}
