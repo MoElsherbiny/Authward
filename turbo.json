@@ -24,6 +24,10 @@
     "@authward/angular-ui#test": {
       "dependsOn": ["build", "^build"],
       "outputs": []
+    },
+    "@authward/runtime-check#test": {
+      "dependsOn": ["@authward/desktop#build"],
+      "outputs": []
     }
   }
 }
