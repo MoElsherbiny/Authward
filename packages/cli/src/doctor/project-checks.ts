@@ -26,10 +26,14 @@ function envFileChecks(cwd: string): Finding[] {
   return [error(`${exposed.join(', ')} is not in .gitignore, so your secrets could be committed.`)]
 }
 
+/** The version of a published package. A private one is a workspace's own, never a release. */
 function readVersion(manifest: string): string | undefined {
   try {
-    const { version } = JSON.parse(readFileSync(manifest, 'utf8')) as { version?: unknown }
-    return typeof version === 'string' ? version : undefined
+    const pkg = JSON.parse(readFileSync(manifest, 'utf8')) as {
+      version?: unknown
+      private?: unknown
+    }
+    return typeof pkg.version === 'string' && pkg.private !== true ? pkg.version : undefined
   } catch {
     return undefined
   }

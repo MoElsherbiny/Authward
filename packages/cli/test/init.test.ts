@@ -1,8 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import manifest from '../package.json' with { type: 'json' }
 import { run } from '../src/run'
 import { initIo, initProject } from './init-helpers'
+
+/** `init` installs the packages of its own release. */
+const { version } = manifest
 
 const NEXT_POSTGRES = ['init', '--yes', '--framework', 'next', '--database', 'postgres']
 
@@ -34,18 +38,18 @@ describe('init without a terminal', () => {
         manager: 'pnpm',
         args: [
           'add',
-          '@authward/core@0.0.0',
-          '@authward/next@0.0.0',
-          '@authward/drizzle@0.0.0',
+          `@authward/core@${version}`,
+          `@authward/next@${version}`,
+          `@authward/drizzle@${version}`,
           'drizzle-orm@0.45',
           'pg',
-          '@authward/plugins@0.0.0',
-          '@authward/client@0.0.0',
+          `@authward/plugins@${version}`,
+          `@authward/client@${version}`,
         ],
       },
       {
         manager: 'pnpm',
-        args: ['add', '-D', '@authward/cli@0.0.0', 'drizzle-kit@0.31', '@types/pg'],
+        args: ['add', '-D', `@authward/cli@${version}`, 'drizzle-kit@0.31', '@types/pg'],
       },
     ])
   })
