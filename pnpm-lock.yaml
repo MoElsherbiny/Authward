@@ -1395,11 +1395,11 @@ importers:
         specifier: workspace:*
         version: link:../../tooling/tsconfig
       '@solidjs/router':
-        specifier: ^0.16.0
-        version: 0.16.3(solid-js@1.9.21)
+        specifier: ^2.0.1
+        version: 2.0.1(@solidjs/web@2.0.6(solid-js@1.9.21))(solid-js@1.9.21)
       '@solidjs/start':
         specifier: ^2.2.5
-        version: 2.2.5(@solidjs/router@0.16.3(solid-js@1.9.21))(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
+        version: 2.2.5(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@1.9.21))(solid-js@1.9.21))(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
       solid-js:
         specifier: ^1.9.15
         version: 1.9.21
@@ -5325,10 +5325,15 @@ packages:
     peerDependencies:
       solid-js: ^1.8.4
 
-  '@solidjs/router@0.16.3':
-    resolution: {integrity: sha512-WWQkmSmSpl+15HgUktGPbeXkgWmonj4XwPOcZVHJz1EQV3dz5qWHIyQ/BKXFevor6u/0dKvC9FlUmKmDwE1QHw==}
+  '@solidjs/router@2.0.1':
+    resolution: {integrity: sha512-XFmb2A08mcvSnhKoM4x16Kt6olZMlnDUlzHA3w8nX3gpxPxOs40YP07rH2uNuTliTU7lavkcKIlpQzWzRi4yDw==}
     peerDependencies:
-      solid-js: ^1.8.6
+      '@solidjs/web': ^2.0.0
+      filesystem-routing: '>=0.4.0'
+      solid-js: ^2.0.0
+    peerDependenciesMeta:
+      filesystem-routing:
+        optional: true
 
   '@solidjs/signals@2.0.6':
     resolution: {integrity: sha512-AY8ZIcCPLAuS0MBX0QhDUtZmrah6rvfqIoUYoepDhugQG2IcCJ/qLpmwl+6uilF9K6Rn4ZT1OMqtq1ucgqJ2Dg==}
@@ -13655,13 +13660,14 @@ snapshots:
     dependencies:
       solid-js: 1.9.21
 
-  '@solidjs/router@0.16.3(solid-js@1.9.21)':
+  '@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@1.9.21))(solid-js@1.9.21)':
     dependencies:
+      '@solidjs/web': 2.0.6(solid-js@1.9.21)
       solid-js: 1.9.21
 
   '@solidjs/signals@2.0.6': {}
 
-  '@solidjs/start@2.2.5(@solidjs/router@0.16.3(solid-js@1.9.21))(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
+  '@solidjs/start@2.2.5(@solidjs/router@2.0.1(@solidjs/web@2.0.6(solid-js@1.9.21))(solid-js@1.9.21))(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.21
       '@babel/traverse': 7.29.20
@@ -13690,12 +13696,19 @@ snapshots:
       vite: 8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1)
       vite-plugin-solid: 2.11.17(solid-js@1.9.21)(vite@8.4.4(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.109.0)(sass@1.109.0)(terser@5.51.4)(tsx@4.23.16)(yaml@2.9.1))
     optionalDependencies:
-      '@solidjs/router': 0.16.3(solid-js@1.9.21)
+      '@solidjs/router': 2.0.1(@solidjs/web@2.0.6(solid-js@1.9.21))(solid-js@1.9.21)
     transitivePeerDependencies:
       - '@testing-library/jest-dom'
       - crossws
       - ocache
       - supports-color
+
+  '@solidjs/web@2.0.6(solid-js@1.9.21)':
+    dependencies:
+      csstype: 3.2.4
+      seroval: 1.9.4
+      seroval-plugins: 1.9.1(seroval@1.9.4)
+      solid-js: 1.9.21
 
   '@solidjs/web@2.0.6(solid-js@2.0.6)':
     dependencies:

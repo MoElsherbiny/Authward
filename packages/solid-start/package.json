@@ -63,7 +63,7 @@
     "@authward/memory": "workspace:*",
     "@authward/test-utils": "workspace:*",
     "@authward/tsconfig": "workspace:*",
-    "@solidjs/router": "^0.16.0",
+    "@solidjs/router": "^2.0.1",
     "@solidjs/start": "^2.2.5",
     "solid-js": "^1.9.15",
     "vite": "^8.4.4"
