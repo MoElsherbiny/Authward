@@ -108,7 +108,9 @@ async function trustAll(manifests) {
   }
   if (failed.length === 0) return
   // A package that already has a trusted publisher also ends up here.
-  process.stderr.write(`\nNot set up: ${failed.join(', ')}\nCheck each with: npm trust list <package>\n`)
+  process.stderr.write(
+    `\nNot set up: ${failed.join(', ')}\nCheck each with: npm trust list <package>\n`,
+  )
   process.exitCode = 1
 }
 
@@ -128,7 +130,9 @@ async function main() {
     }
     publishPlaceholder(item)
   }
-  process.stdout.write('\nThen turn on trusted publishing with `node tooling/release/bootstrap.mjs --trust`, which runs:\n')
+  process.stdout.write(
+    '\nThen turn on trusted publishing with `node tooling/release/bootstrap.mjs --trust`, which runs:\n',
+  )
   for (const line of trustCommands(manifests)) process.stdout.write(`${line}\n`)
 }
 
