@@ -15,7 +15,7 @@ import { basename, join, resolve } from 'node:path'
 import { publint } from 'publint'
 import { formatMessage } from 'publint/utils'
 import { SKILLS } from '../skills/packages.mjs'
-import { consumerTypeProblems, typedEntries } from './consumer-types.mjs'
+import { isolatedConsumerTypeProblems, typedEntries } from './consumer-types.mjs'
 import { loadProblems } from './entries.mjs'
 import {
   binProblems,
@@ -126,6 +126,7 @@ for (const { name, dir } of packages) {
   }
   unpacked.push({ dir, packed, into })
 }
+rmSync(tarballs, { recursive: true, force: true })
 
 for (const { dir, packed, into } of unpacked) {
   for (const line of linkDeclared(root, packed, dir)) problems.push(`${packed.name}: ${line}`)
@@ -137,7 +138,7 @@ for (const { dir, packed, into } of unpacked) {
 
 const manifests = unpacked.map(({ packed }) => packed)
 const typed = manifests.flatMap(typedEntries)
-problems.push(...consumerTypeProblems(app, typed))
+problems.push(...isolatedConsumerTypeProblems(app, typed))
 const loaded = loadProblems(app, manifests, skips)
 problems.push(...loaded.problems)
 

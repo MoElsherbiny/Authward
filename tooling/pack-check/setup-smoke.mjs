@@ -137,26 +137,30 @@ async function checkCase(test, root, postgres) {
   // Only what `init` wrote and the printed steps ask for: no variable is set by hand.
   const envFile = { next: '.env.local', cloudflare: '.dev.vars' }[test.framework] ?? '.env'
   const file = `${test.name}.db`
-  const url = {
-    postgres: test.run ? await postgres.database(test.name) : 'postgres://localhost/app',
-    mysql: 'mysql://localhost/app',
-    sqlserver: 'sqlserver://localhost;database=app',
-    mongodb: 'mongodb://localhost/app',
-    sqlite: test.orm === 'prisma' ? `file:./${file}` : file,
-    turso: `file:${file}`,
-  }[test.database]
-  if (url) appendFileSync(join(cwd, envFile), `DATABASE_URL=${url}\n`)
-  await createTables(test, cwd, cli, {})
-  if (!test.run) return
-  const needsSql = test.orm && (test.orm === 'prisma' || isWorker(test))
-  if (needsSql) await applySql(test, cwd, cli, postgres, file)
-  const config = test.framework === 'next' ? 'lib/auth.ts' : 'auth.ts'
-  await node(
-    `${test.name}: sign-in flow`,
-    [`--env-file=${envFile}`, join(root, 'harness', RUNNER), test.run, config],
-    cwd,
-    { SMOKE_FILE: file },
-  )
+  try {
+    const url = {
+      postgres: test.run ? await postgres.database(test.name) : 'postgres://localhost/app',
+      mysql: 'mysql://localhost/app',
+      sqlserver: 'sqlserver://localhost;database=app',
+      mongodb: 'mongodb://localhost/app',
+      sqlite: test.orm === 'prisma' ? `file:./${file}` : file,
+      turso: `file:${file}`,
+    }[test.database]
+    if (url) appendFileSync(join(cwd, envFile), `DATABASE_URL=${url}\n`)
+    await createTables(test, cwd, cli, {})
+    if (!test.run) return
+    const needsSql = test.orm && (test.orm === 'prisma' || isWorker(test))
+    if (needsSql) await applySql(test, cwd, cli, postgres, file)
+    const config = test.framework === 'next' ? 'lib/auth.ts' : 'auth.ts'
+    await node(
+      `${test.name}: sign-in flow`,
+      [`--env-file=${envFile}`, join(root, 'harness', RUNNER), test.run, config],
+      cwd,
+      { SMOKE_FILE: file },
+    )
+  } finally {
+    await postgres.close(test.name)
+  }
 }
 
 /**
@@ -185,34 +189,36 @@ async function applySql(test, cwd, cli, postgres, file) {
   }
 }
 
-/** Type-checks every generated file of every case together, against the real packages. */
+/** Type-checks every generated file in memory-bounded batches against the real packages. */
 async function checkTypes(root) {
   writeFileSync(join(root, 'shims.d.ts'), SHIMS)
-  writeFileSync(
-    join(root, 'tsconfig.json'),
-    JSON.stringify({
-      compilerOptions: {
-        target: 'ES2023',
-        module: 'ESNext',
-        moduleResolution: 'Bundler',
-        allowImportingTsExtensions: true,
-        strict: true,
-        noUncheckedIndexedAccess: true,
-        exactOptionalPropertyTypes: true,
-        types: ['node'],
-        jsx: 'react-jsx',
-        noEmit: true,
-        skipLibCheck: true,
-      },
-      include: ['shims.d.ts', 'apps/**/*.ts', 'apps/**/*.tsx'],
-      exclude: ['apps/*/generated'],
-    }),
-  )
-  await node(
-    'Type-checking the generated files',
-    [require.resolve('typescript/bin/tsc'), '-p', root],
-    root,
-  )
+  const compilerOptions = {
+    target: 'ES2023',
+    module: 'ESNext',
+    moduleResolution: 'Bundler',
+    allowImportingTsExtensions: true,
+    strict: true,
+    noUncheckedIndexedAccess: true,
+    exactOptionalPropertyTypes: true,
+    types: ['node'],
+    jsx: 'react-jsx',
+    noEmit: true,
+    skipLibCheck: true,
+  }
+  const tsc = require.resolve('typescript/bin/tsc')
+  for (let i = 0; i < CASES.length; i += 16) {
+    const batch = CASES.slice(i, i + 16)
+    const config = join(root, `tsconfig.${i}.json`)
+    const include = [
+      'shims.d.ts',
+      ...batch.flatMap((c) => [`apps/${c.name}/**/*.ts`, `apps/${c.name}/**/*.tsx`]),
+    ]
+    writeFileSync(
+      config,
+      JSON.stringify({ compilerOptions, include, exclude: ['apps/*/generated'] }),
+    )
+    await node(`Type-checking generated batch ${i / 16 + 1}`, [tsc, '-p', config], root)
+  }
 }
 
 /** Generates every setup `init` offers, type-checks the files and signs in to the ones that run. */

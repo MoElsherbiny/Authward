@@ -3,8 +3,10 @@
 // new projects use, with `skipLibCheck` off. This is also the ground @arethetypeswrong/cli
 // covers for packages that ship ESM only (ADR 0003): its other checks compare CommonJS and
 // ESM copies, which don't exist here, so it isn't a dependency.
+import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import ts from 'typescript'
 import { exportEntries } from './index.mjs'
 
@@ -76,7 +78,7 @@ function checkMode(dir, files, mode) {
 }
 
 /** Writes one file per import path into `dir` and returns every type error, as lines. */
-export function consumerTypeProblems(dir, specifiers) {
+export function consumerTypeProblems(dir, specifiers, modes = Object.keys(MODES)) {
   const folder = join(dir, 'types')
   mkdirSync(folder, { recursive: true })
   writeFileSync(join(folder, 'package.json'), '{"type":"module"}')
@@ -85,5 +87,25 @@ export function consumerTypeProblems(dir, specifiers) {
     writeFileSync(file, `export * as entry from '${specifier}'\n`)
     return file
   })
-  return Object.keys(MODES).flatMap((mode) => checkMode(dir, files, mode))
+  return modes.flatMap((mode) => checkMode(dir, files, mode))
+}
+
+/**
+ * Runs each module-resolution mode in a short-lived child process so TypeScript's multi-GB
+ * AST heap is returned to the OS before the setup smoke tests run.
+ */
+export function isolatedConsumerTypeProblems(dir, specifiers) {
+  const self = pathToFileURL(import.meta.filename).href
+  const script = `import { consumerTypeProblems } from ${JSON.stringify(self)}; const [dir, raw, mode] = process.argv.slice(1); process.stdout.write(JSON.stringify(consumerTypeProblems(dir, JSON.parse(raw), [mode])))`
+  const payload = JSON.stringify(specifiers)
+  const problems = []
+  for (const mode of Object.keys(MODES)) {
+    const out = execFileSync(
+      process.execPath,
+      ['--input-type=module', '-e', script, dir, payload, mode],
+      { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 },
+    )
+    problems.push(...JSON.parse(out))
+  }
+  return problems
 }

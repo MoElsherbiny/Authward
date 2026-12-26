@@ -19,11 +19,16 @@ export async function startPostgres() {
     async apply(name, file) {
       await running.get(name).db.exec(readFileSync(file, 'utf8'))
     },
+    /** Closes one case's PGlite instance immediately so WASM RAM doesn't accumulate. */
+    async close(name) {
+      const entry = running.get(name)
+      if (!entry) return
+      running.delete(name)
+      await entry.server.stop()
+      await entry.db.close()
+    },
     async stop() {
-      for (const { db, server } of running.values()) {
-        await server.stop()
-        await db.close()
-      }
+      for (const name of [...running.keys()]) await this.close(name)
     },
   }
 }
