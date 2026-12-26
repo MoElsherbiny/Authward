@@ -1,7 +1,6 @@
 {
   "name": "@authward/angular",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Angular binding: a provider, a session signal, route guards and an HTTP interceptor, with server rendering.",
   "keywords": [
     "authward",

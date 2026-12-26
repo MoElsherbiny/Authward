@@ -1,7 +1,6 @@
 {
   "name": "@authward/node",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Node.js integration: toNodeHandler for node:http, Express and Connect.",
   "keywords": [
     "authward",

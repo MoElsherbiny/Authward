@@ -30,6 +30,8 @@ it('bootstraps idempotently, safely on Windows, and trusts only @authward/* pack
   const commands = trustCommands(manifests)
   expect(commands.every((line) => line.includes(' @authward/'))).toBe(true)
   expect(commands.some((line) => line.includes(' authward '))).toBe(false)
+  // npm refuses to create a trusted publisher without a permission.
+  expect(commands.every((line) => line.includes(' --allow-publish '))).toBe(true)
 
   const winSpec = npmSpawnSpec(
     ['publish', '--tag', 'bootstrap'],

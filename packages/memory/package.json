@@ -1,7 +1,6 @@
 {
   "name": "@authward/memory",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "In-memory database adapter for tests, demos and prototypes.",
   "keywords": [
     "authward",

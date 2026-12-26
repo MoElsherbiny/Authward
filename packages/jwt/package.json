@@ -1,7 +1,6 @@
 {
   "name": "@authward/jwt",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Short-lived JWTs and a JWKS endpoint for Authward, so other services can check who is signed in.",
   "keywords": [
     "authward",

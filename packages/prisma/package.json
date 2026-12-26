@@ -1,7 +1,6 @@
 {
   "name": "@authward/prisma",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Prisma adapter for Authward: PostgreSQL, MySQL, SQLite, SQL Server and CockroachDB.",
   "keywords": [
     "authward",

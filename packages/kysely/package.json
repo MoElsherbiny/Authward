@@ -1,7 +1,6 @@
 {
   "name": "@authward/kysely",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "Kysely adapter for Authward: PostgreSQL, MySQL, SQLite and SQL Server, with migrations.",
   "keywords": [
     "authward",

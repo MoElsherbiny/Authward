@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 // Publishes an empty placeholder of every public package, once, before the first release.
-// npm can only turn on trusted publishing for a package that already exists. Without
-// `--publish` it only prints what it would do. See RELEASING.md ("Bootstrapping npm
+// npm can only turn on trusted publishing for a package that already exists. `--publish`
+// creates the placeholders, then `--trust` lets release.yml publish each package. Without
+// either it only prints what it would do. See RELEASING.md ("Bootstrapping npm
 // trusted publishing for new packages").
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { setTimeout as sleep } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
 
 const VERSION = '0.0.0-bootstrap.0'
@@ -50,7 +52,7 @@ export function trustCommands(manifests, repository = REPOSITORY) {
     .filter((manifest) => !manifest.reservationOnly && manifest.name.startsWith('@authward/'))
     .map(
       ({ name }) =>
-        `npm trust github ${name} --file release.yml --repo ${repository} --env npm --yes`,
+        `npm trust github ${name} --file release.yml --repo ${repository} --env npm --allow-publish --yes`,
     )
 }
 
@@ -96,9 +98,24 @@ function publishPlaceholder({ name, description, license, repository, reservatio
   }
 }
 
-function main() {
+/** Turns on trusted publishing for every package, slowly enough for npm's rate limit. */
+async function trustAll(manifests) {
+  const failed = []
+  for (const line of trustCommands(manifests)) {
+    const args = line.split(' ').slice(1)
+    if (runNpm(args, process.cwd(), true).status !== 0) failed.push(args[2])
+    await sleep(2000)
+  }
+  if (failed.length === 0) return
+  // A package that already has a trusted publisher also ends up here.
+  process.stderr.write(`\nNot set up: ${failed.join(', ')}\nCheck each with: npm trust list <package>\n`)
+  process.exitCode = 1
+}
+
+async function main() {
   const publish = process.argv.includes('--publish')
   const manifests = collectBootstrapManifests()
+  if (process.argv.includes('--trust')) return trustAll(manifests)
   for (const item of manifests) {
     if (!publish) {
       process.stdout.write(`Would publish ${item.name}@${VERSION}\n`)
@@ -111,10 +128,10 @@ function main() {
     }
     publishPlaceholder(item)
   }
-  process.stdout.write('\nThen turn on trusted publishing for each @authward/* package:\n')
+  process.stdout.write('\nThen turn on trusted publishing with `node tooling/release/bootstrap.mjs --trust`, which runs:\n')
   for (const line of trustCommands(manifests)) process.stdout.write(`${line}\n`)
 }
 
 const isEntry =
   process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href === import.meta.url
-if (isEntry) main()
+if (isEntry) await main()

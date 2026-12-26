@@ -1,7 +1,6 @@
 {
   "name": "@authward/dashboard",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "An admin dashboard you mount at a route: users, sessions, organizations, API keys and the audit log, behind the admin role and a second-factor check.",
   "keywords": [
     "authward",

@@ -1,7 +1,6 @@
 {
   "name": "@authward/sveltekit",
-  "version": "0.0.0",
-  "private": true,
+  "version": "1.0.0",
   "description": "SvelteKit integration: a handle hook, the session in locals, and cookies for form actions.",
   "keywords": [
     "authward",

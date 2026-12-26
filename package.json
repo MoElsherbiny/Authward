@@ -22,7 +22,7 @@
     "knip": "knip",
     "check": "pnpm lint && pnpm check:lines && pnpm check:skills && pnpm check:jsr && pnpm check:reference && pnpm check:links && pnpm knip && pnpm typecheck && pnpm test && pnpm build && pnpm check:samples && pnpm check:runtime && pnpm check:size && pnpm check:pack",
     "changeset": "changeset",
-    "version-packages": "changeset version && pnpm jsr:sync",
+    "version-packages": "changeset version && pnpm jsr:sync && biome format --write packages",
     "changeset:status": "changeset status --verbose",
     "check:runtime": "node tooling/runtime-check/cli.mjs",
     "jsr:sync": "node tooling/jsr/sync.mjs",

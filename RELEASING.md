@@ -30,9 +30,8 @@ on npm.
 
 ## First public release
 
-Before the very first public npm release (all 44 `packages/*/package.json` intentionally keep
-`"private": true` and `.changeset/config.json` keeps `"access": "restricted"` until the reviewed
-launch PR):
+Until the reviewed launch pull request, all 44 `packages/*/package.json` keep `"private": true` and
+`.changeset/config.json` keeps `"access": "restricted"`. The first release takes four steps:
 
 1. Open a reviewed release PR that removes `"private": true` from all 44 `packages/*/package.json`
    files and changes `"access": "restricted"` to `"access": "public"` in `.changeset/config.json`.
@@ -52,7 +51,7 @@ launch PR):
    `pnpm reference:sync` and `pnpm skills:sync` whenever public APIs, options, package READMEs, or
    `docs/api/*.md` changed.
 2. On a branch, run `pnpm version-packages`. It consumes pending changesets into lockstep version
-   bumps and per-package `CHANGELOG.md` entries, and runs `pnpm jsr:sync` to update `jsr.json`.
+   bumps and per-package `CHANGELOG.md` entries, and runs `pnpm jsr:sync` to update `jsr.json` and formats the result.
    Open a pull request named `Release vX.Y.Z`, review the generated changelogs, and merge once
    `pnpm check` passes.
 3. In GitHub, open **Actions → Release → Run workflow** on `main` with **dry run** on.
@@ -129,15 +128,16 @@ to the `@authward` scope.
 npm configures OIDC trusted publishing only for packages that already exist on the registry. When
 adding a brand-new `@authward/*` package (or bootstrapping a new scope):
 
-1. From a clean checkout with two-factor enabled on your npm account, create a short-lived granular
-   npm token limited to the `@authward` scope.
+1. Turn on two-factor authentication for your npm account, use npm 11.15 or later, and sign in with
+   `npm login` from a clean checkout. `npm trust` does not accept tokens that bypass two-factor.
 2. Preview with `node tooling/release/bootstrap.mjs`, then run with `--publish` to create the
    `0.0.0-bootstrap.0` placeholder on the `bootstrap` tag (existing packages on npm are skipped
-   automatically, so re-running safely bootstraps only newly added packages) and print the
-   `npm trust github` commands for every `@authward/*` package. The unscoped `authward` name is
+   automatically, so re-running safely bootstraps only newly added packages). When npm asks for
+   two-factor, choose to skip it for the next 5 minutes. The unscoped `authward` name is
    reserved statically against typosquatting and is not published by `release.yml`.
-3. Run the printed `npm trust github` commands, revoke the temporary token, and disable token-based
-   publishing on npmjs.com so releases authenticate solely via GitHub OIDC.
+3. Run `node tooling/release/bootstrap.mjs --trust`. It lets `release.yml` publish every
+   `@authward/*` package. Then run `npm logout`, and disable token-based publishing on npmjs.com so
+   releases authenticate solely via GitHub OIDC.
 4. **JSR status:** npm is the live registry (including on Deno via `npm:@authward/*` specifiers).
    The `packages/*/jsr.json` manifests (kept in sync by `pnpm jsr:sync`) are prepared ahead of a
    future JSR release; JSR publishing requires adding explicit source extensions / import maps and
