@@ -1,7 +1,7 @@
-import { mkdir, mkdtemp, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { type SafeStorageModule, safeStorageTokens } from '../src/electron'
 
 /** A stand-in keychain: reverses and tags the text so the file never holds the token. */
@@ -18,8 +18,18 @@ function keychain(backend = 'gnome_libsecret', available = true): SafeStorageMod
   }
 }
 
-const tempFile = async (): Promise<string> =>
-  join(await mkdtemp(join(tmpdir(), 'ag-desktop-')), 'session')
+const folders: string[] = []
+afterEach(async () => {
+  for (const folder of folders.splice(0)) await rm(folder, { recursive: true, force: true })
+})
+
+async function tempFolder(): Promise<string> {
+  const folder = await mkdtemp(join(tmpdir(), 'ag-desktop-'))
+  folders.push(folder)
+  return folder
+}
+
+const tempFile = async (): Promise<string> => join(await tempFolder(), 'session')
 
 describe('safeStorageTokens', () => {
   it('saves the token encrypted, readable only by this user, and reads it back', async () => {
@@ -116,8 +126,7 @@ describe('safeStorageTokens', () => {
   })
 
   it('creates missing parent directories for set and setState', async () => {
-    const base = await mkdtemp(join(tmpdir(), 'ag-desktop-nested-'))
-    const file = join(base, 'deep', 'nested', 'session')
+    const file = join(await tempFolder(), 'deep', 'nested', 'session')
     const tokens = safeStorageTokens(keychain(), { file })
 
     await tokens.set('tok-nested')

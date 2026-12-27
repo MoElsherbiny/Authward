@@ -178,19 +178,22 @@ describe('what the answers give away', () => {
   it('hands the send to waitUntil when the host has it', async () => {
     // Arrange
     const later: Promise<unknown>[] = []
+    let deliver = (): void => undefined
+    const mail = new Promise<void>((resolve) => {
+      deliver = resolve
+    })
     const { send } = codes(
-      { sendVerificationOTP: () => new Promise((resolve) => setTimeout(resolve, 200)) },
+      { sendVerificationOTP: () => mail },
       { advanced: { waitUntil: (work) => void later.push(work) } },
     )
-    const startedAt = performance.now()
 
-    // Act
-    await send(ADA)
-    const elapsed = performance.now() - startedAt
+    // Act: the answer comes while the mail is still on its way. If it waited, this would hang.
+    const answer = await send(ADA)
+    deliver()
     await Promise.all(later)
 
     // Assert
-    expect(elapsed).toBeLessThan(150)
+    expect(answer.status).toBe(200)
     expect(later).toHaveLength(1)
   })
 })

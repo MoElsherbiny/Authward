@@ -1,7 +1,7 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { exportFile, gzipSize, moduleGraph, overBudget, relativeImports } from './index.mjs'
 
 describe('relativeImports', () => {
@@ -53,6 +53,7 @@ describe('exportFile', () => {
   it('finds the built file behind an export and ignores CSS and missing files', () => {
     // Arrange
     const dir = mkdtempSync(join(tmpdir(), 'size-check-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
     mkdirSync(join(dir, 'dist'))
     writeFileSync(join(dir, 'dist', 'index.js'), 'export {}')
     const exports = {
