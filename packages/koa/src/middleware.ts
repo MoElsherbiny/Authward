@@ -32,6 +32,14 @@ export interface AuthState<U = unknown, S = unknown> {
   session: S | null
 }
 
+/**
+ * Adds cookies after the ones already set. Not `ctx.append`: in Koa 2.0 it reads
+ * `res._headers`, which newer Node.js versions removed, and so replaces earlier cookies.
+ */
+function appendCookies(ctx: Context, cookies: readonly string[]): void {
+  if (cookies.length > 0) ctx.res.appendHeader('set-cookie', cookies)
+}
+
 async function writeResponse(ctx: Context, response: Response): Promise<void> {
   const body = Buffer.from(await response.arrayBuffer())
   ctx.body = body.length > 0 ? body : null
@@ -39,8 +47,7 @@ async function writeResponse(ctx: Context, response: Response): Promise<void> {
   for (const [key, value] of response.headers) {
     if (key !== 'set-cookie' && key !== 'content-length') ctx.set(key, value)
   }
-  const cookies = response.headers.getSetCookie()
-  if (cookies.length > 0) ctx.append('set-cookie', cookies)
+  appendCookies(ctx, response.headers.getSetCookie())
 }
 
 function readRequest(ctx: Context, options: NodeRequestOptions): Promise<Request> {
@@ -91,7 +98,7 @@ export function sessionMiddleware(auth: HasHandler): Middleware {
     const { data, cookies } = await readSession(auth, fromNodeHeaders(ctx.req.headers))
     ctx.state.user = data?.user ?? null
     ctx.state.session = data?.session ?? null
-    if (cookies.length > 0) ctx.append('set-cookie', [...cookies])
+    appendCookies(ctx, cookies)
     await next()
   }
 }
