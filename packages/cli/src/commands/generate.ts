@@ -1,11 +1,11 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, relative, resolve } from 'node:path'
 import { riskyColumns, schemaDrift, type Target } from '../generators/drift'
 import { planSchema, renderSchema, type SchemaPlan } from '../generators/render'
 import { readSnapshot, snapshotPath, sqlSince, writeSnapshot } from '../generators/snapshot'
 import { CliError, type CliFlags, type CliIo } from '../io'
 import { closeAdapter, type LoadedAuth, loadAuth } from '../load-config'
+import { codeOf } from '../plain-file'
 
 const OUTPUT: Readonly<Record<Target, string>> = {
   drizzle: 'auth-schema.ts',
@@ -35,6 +35,26 @@ function report(io: CliIo, problems: readonly string[]): void {
   if (problems.length > 20) io.out(`  and ${problems.length - 20} more`)
 }
 
+/** The text of a file, or `undefined` when there is none. */
+async function readIfThere(path: string): Promise<string | undefined> {
+  try {
+    return await readFile(path, 'utf8')
+  } catch (error) {
+    if (codeOf(error) === 'ENOENT') return undefined
+    throw error
+  }
+}
+
+/** Writes a file that must not exist, even one that appeared a moment ago. */
+async function writeNewFile(path: string, text: string, taken: string): Promise<void> {
+  await mkdir(dirname(path), { recursive: true })
+  try {
+    await writeFile(path, text, { flag: 'wx' })
+  } catch (error) {
+    throw codeOf(error) === 'EEXIST' ? new CliError(taken) : error
+  }
+}
+
 /** `--check`: fails when the file, or the SQL files together, lack something. */
 async function check({ plan, loaded, output, shown, io }: Job): Promise<number> {
   const existing = plan.target === 'sql' ? readSnapshot(snapshotPath(output)) : undefined
@@ -42,9 +62,10 @@ async function check({ plan, loaded, output, shown, io }: Job): Promise<number> 
   if (existing)
     problems = (await sqlSince(existing, plan, loaded)).map((statement) => `missing: ${statement}`)
   else {
-    if (!existsSync(output)) throw new CliError(`There is no ${shown} to check.`)
+    const actual = await readIfThere(output)
+    if (actual === undefined) throw new CliError(`There is no ${shown} to check.`)
     const expected = await renderSchema(plan, loaded)
-    problems = schemaDrift(plan.target, loaded.tables, expected, readFileSync(output, 'utf8'))
+    problems = schemaDrift(plan.target, loaded.tables, expected, actual)
   }
   if (problems.length === 0) {
     io.out(`${existing ? 'Your SQL files are' : `${shown} is`} up to date.`)
@@ -69,14 +90,11 @@ async function diff({ plan, loaded, output, shown, io }: Job): Promise<number> {
     io.out('Nothing changed since the last file.')
     return 0
   }
-  await mkdir(dirname(output), { recursive: true })
-  try {
-    // "wx" fails if the file exists, even one that appeared a moment ago.
-    await writeFile(output, `${statements.join('\n\n')}\n`, { flag: 'wx' })
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
-    throw new CliError(`${shown} exists. Pass --output with the name of a new migration.`)
-  }
+  await writeNewFile(
+    output,
+    `${statements.join('\n\n')}\n`,
+    `${shown} exists. Pass --output with the name of a new migration.`,
+  )
   await writeSnapshot(snapshot, loaded)
   io.out(`Wrote ${shown} with ${statements.length} changes.`)
   return 0
@@ -85,8 +103,8 @@ async function diff({ plan, loaded, output, shown, io }: Job): Promise<number> {
 async function write({ plan, loaded, output, shown, io }: Job, yes: boolean): Promise<number> {
   const { target, provider } = plan
   const expected = await renderSchema(plan, loaded)
-  if (existsSync(output)) {
-    const actual = readFileSync(output, 'utf8')
+  const actual = await readIfThere(output)
+  if (actual !== undefined) {
     const changes = schemaDrift(target, loaded.tables, expected, actual)
     if (changes.length > 0) io.out(`Changes to ${shown}:`)
     report(io, changes)
@@ -99,9 +117,8 @@ async function write({ plan, loaded, output, shown, io }: Job, yes: boolean): Pr
       io.err('Nothing written.')
       return 1
     }
-  }
-  await mkdir(dirname(output), { recursive: true })
-  await writeFile(output, expected)
+    await writeFile(output, expected)
+  } else await writeNewFile(output, expected, `${shown} appeared just now. Run this again.`)
   if (target === 'sql') await writeSnapshot(snapshotPath(output), loaded)
   io.out(`Wrote ${shown} (${target}, ${provider}, ${loaded.tables.length} tables).`)
   if (target === 'prisma' && provider === 'sqlserver')

@@ -3,15 +3,19 @@ import {
   existsSync,
   fstatSync,
   ftruncateSync,
-  lstatSync,
   openSync,
   readFileSync,
   writeSync,
 } from 'node:fs'
 import { resolve } from 'node:path'
 import { CliError, type CliIo } from '../io'
+import { codeOf, readPlainFile } from '../plain-file'
 import type { InitFile } from './files'
 import { assertSafePath } from './safe-write'
+
+/** A hook longer than this is not one of the simple ones setup can edit. */
+const MAX_HOOK_SIZE = 8192
+const BACKUP_EXISTS = 'Keep or move the existing recovery copy before retrying.'
 
 interface Edit {
   path: string
@@ -35,13 +39,13 @@ export async function reviewHook(
   if (!file) return
   const path = resolve(io.cwd, file.path)
   assertSafePath(io.cwd, path)
-  if (!existsSync(path)) return
-  const stat = lstatSync(path)
-  if (!stat.isFile() || stat.nlink !== 1 || stat.size > 8192) {
+  const found = readPlainFile(path, MAX_HOOK_SIZE)
+  if (found.kind === 'missing') return
+  if (found.kind === 'unsafe') {
     manual(io)
     return
   }
-  const before = readFileSync(path, 'utf8')
+  const before = found.text
   if (
     before === file.text ||
     (before.includes("from '@authward/sveltekit'") &&
@@ -90,18 +94,21 @@ export async function reviewHook(
 /** Stop before creating other files if a reviewed hook is no longer current. */
 export function verifyHook(io: CliIo, edit: Edit): void {
   assertSafePath(io.cwd, edit.path)
-  const stat = lstatSync(edit.path, { throwIfNoEntry: false })
-  if (
-    !stat?.isFile() ||
-    stat.nlink !== 1 ||
-    stat.size > 8192 ||
-    readFileSync(edit.path, 'utf8') !== edit.before
-  )
+  const found = readPlainFile(edit.path, MAX_HOOK_SIZE)
+  if (found.kind !== 'file' || found.text !== edit.before)
     throw new CliError('Hook changed. Review it again. No hook edits applied.')
   const backup = `${edit.path}.authward.bak`
   assertSafePath(io.cwd, backup)
-  if (existsSync(backup))
-    throw new CliError('Keep or move the existing recovery copy before retrying.')
+  if (existsSync(backup)) throw new CliError(BACKUP_EXISTS)
+}
+
+/** Opens a new recovery copy. "wx" fails if one exists, even one that appeared a moment ago. */
+function openBackup(path: string): number {
+  try {
+    return openSync(path, 'wx', 0o600)
+  } catch (error) {
+    throw codeOf(error) === 'EEXIST' ? new CliError(BACKUP_EXISTS) : error
+  }
 }
 
 /** Recheck the approved file via the same handle used to write. Keep an exclusive recovery copy. */
@@ -114,9 +121,7 @@ export function applyHook(io: CliIo, edit: Edit): void {
       throw new CliError('Hook changed. Review it again. No hook edits applied.')
     const backup = `${edit.path}.authward.bak`
     assertSafePath(io.cwd, backup)
-    if (existsSync(backup))
-      throw new CliError('Keep or move the existing recovery copy before retrying.')
-    const target = openSync(backup, 'wx', 0o600)
+    const target = openBackup(backup)
     try {
       replace(target, edit.before)
     } finally {
