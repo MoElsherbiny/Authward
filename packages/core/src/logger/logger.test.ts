@@ -2,6 +2,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { createLogger, jsonSink, type LogSink } from './logger'
 import { REDACTED, redact, redactText } from './redact'
 
+interface CpuTime {
+  readonly user: number
+  readonly system: number
+}
+declare const process: { cpuUsage(since?: CpuTime): CpuTime }
+
 describe('redact', () => {
   it('replaces sensitive keys at any depth and keeps the rest', () => {
     const input = {
@@ -97,13 +103,14 @@ describe('redactText', () => {
   it('stays fast on long hostile text', () => {
     // Arrange
     const hostile = `${'a.'.repeat(20_000)}@${'b.'.repeat(20_000)}!`
-    const started = performance.now()
+    // CPU time, as a busy machine also makes the test wait for its turn.
+    const started = process.cpuUsage()
 
     // Act
     redactText(hostile)
 
     // Assert
-    expect(performance.now() - started).toBeLessThan(500)
+    expect(process.cpuUsage(started).user / 1000).toBeLessThan(500)
   })
 
   it('applies to strings at any depth and to error messages', () => {
