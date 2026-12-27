@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { AuthOptions } from '../src/options/types'
-import { emailAuth, PASSWORD, request, signUp } from './fixtures/email-auth'
+import { emailAuth, PASSWORD, request, signUp, testHasher } from './fixtures/email-auth'
 
 const SLOW_MS = 250
 const slow = () => new Promise<void>((resolve) => setTimeout(resolve, SLOW_MS))
@@ -23,6 +23,35 @@ function slowMail(extra: Partial<AuthOptions> = {}) {
 }
 
 describe('answers that must not reveal an account by timing', () => {
+  // Counted, not timed: a busy machine can stall one of two equal requests.
+  it('does the same hashing work for an unknown email as for a wrong password', async () => {
+    // Arrange
+    const checked: string[] = []
+    const verify: typeof testHasher.verify = (input) => {
+      checked.push(input.hash)
+      return testHasher.verify(input)
+    }
+    const { auth } = emailAuth({
+      emailAndPassword: { enabled: true, password: { ...testHasher, verify } },
+    })
+    await signUp(auth)
+    const work = async (email: string) => {
+      checked.length = 0
+      const body = { email, password: 'wrong password!' }
+      const { status } = await auth.handler(request('/sign-in/email', { body }))
+      // The algorithm and its cost, without the salt and the key.
+      return { status, costs: checked.map((hash) => hash.split('$').slice(1, 3)) }
+    }
+
+    // Act
+    const known = await work('ada@example.com')
+    const unknown = await work('nobody@example.com')
+
+    // Assert
+    expect(known).toEqual({ status: 401, costs: [['scrypt', expect.stringMatching(/^ln=10,/)]] })
+    expect(unknown).toEqual(known)
+  })
+
   it.each(['/request-password-reset', '/send-verification-email'])(
     '%s takes as long for an unknown address',
     async (path) => {
