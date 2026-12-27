@@ -53,8 +53,10 @@
   "keywords": [
     "authward",
     "auth",
+    "authentication",
     "testing",
-    "vitest"
+    "vitest",
+    "typescript"
   ],
   "peerDependenciesMeta": {
     "vitest": {
