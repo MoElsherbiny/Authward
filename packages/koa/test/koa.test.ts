@@ -156,6 +156,29 @@ describe('@authward/koa', () => {
     expect(cookies).toContain('session_token=')
   })
 
+  // Koa 2.0 reads `res._headers`, which newer Node.js versions removed, so its `append` sees no
+  // earlier header and replaces it.
+  it('keeps earlier cookies when Koa cannot read the headers already set', async () => {
+    // Arrange
+    const app = new Koa()
+    app.response.append = function append(field, value) {
+      this.set(field, value)
+    }
+    app.use((ctx, next) => {
+      ctx.cookies.set('lang', 'ar')
+      return next()
+    })
+    app.use(authMiddleware(makeServer()))
+
+    // Act
+    const { created } = await signUpFlow(await listen(app))
+
+    // Assert
+    const cookies = created.headers.getSetCookie().join('\n')
+    expect(cookies).toContain('lang=ar')
+    expect(cookies).toContain('session_token=')
+  })
+
   it('answers a body over the limit with the JSON error shape', async () => {
     const app = new Koa()
     app.use(authMiddleware(makeServer(), { maxBodySize: 64 }))

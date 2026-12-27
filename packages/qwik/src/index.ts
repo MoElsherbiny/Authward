@@ -105,7 +105,8 @@ export async function getSession<O extends AuthOptions>(
 export function authPlugin<O extends AuthOptions>(
   auth: Auth<O>,
 ): (event: Pick<QwikEvent, 'request' | 'url' | 'sharedMap' | 'cookie'>) => Promise<void> {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   return async (event) => {
     if (underBase(event.url.pathname, basePath)) return
     event.sharedMap.set(SESSION_KEY, await getSession(auth, event.request, event.cookie))

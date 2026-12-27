@@ -8,13 +8,20 @@ export interface HasHandler {
   readonly handler: (request: Request) => Promise<Response>
 }
 
+/** Without its trailing slashes. A loop, as `/\/+$/` takes quadratic time on long runs. */
+function trimSlashes(value: string): string {
+  let end = value.length
+  while (value[end - 1] === '/') end--
+  return value.slice(0, end)
+}
+
 /**
  * Where an adapter serves the auth routes, without a trailing slash: its own option, else
  * `basePath` of the auth options, else `/api/auth`.
  */
 export function basePathOf(auth: object, basePath?: string): string {
   const { options } = auth as { options?: { basePath?: string } }
-  return (basePath ?? options?.basePath ?? '/api/auth').replace(/\/+$/, '')
+  return trimSlashes(basePath ?? options?.basePath ?? '/api/auth')
 }
 
 /** A handler for `node:http`, Express and Connect. */

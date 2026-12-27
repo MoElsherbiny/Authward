@@ -331,26 +331,42 @@ jobs:
           path: examples/e2e/test-results
           destination: browsers
 
+  # A full run takes about three hours in one container, and CircleCI stops a job after one hour.
+  # Each container tests its share of the files and keeps its own results for the next night.
   mutation:
     executor: node
     resource_class: large
+    parallelism: 8
     steps:
       - setup
       - restore_cache:
           keys:
-            - stryker-incremental-v1-{{ .Branch }}-
-            - stryker-incremental-v1-main-
+            - stryker-incremental-v2-{{ .Environment.CIRCLE_NODE_INDEX }}-{{ checksum "pnpm-lock.yaml" }}-{{ .Branch }}-
+            - stryker-incremental-v2-{{ .Environment.CIRCLE_NODE_INDEX }}-{{ checksum "pnpm-lock.yaml" }}-main-
       - run:
           name: Mutation tests on core's crypto, cookie, CSRF, session and password code
-          command: pnpm --filter @authward/core test:mutation --concurrency 4
+          command: node tooling/ci/mutation.mjs run "$CIRCLE_NODE_INDEX" "$CIRCLE_NODE_TOTAL"
           no_output_timeout: 30m
       - save_cache:
-          key: stryker-incremental-v1-{{ .Branch }}-{{ .Revision }}
+          key: stryker-incremental-v2-{{ .Environment.CIRCLE_NODE_INDEX }}-{{ checksum "pnpm-lock.yaml" }}-{{ .Branch }}-{{ .Revision }}
           paths:
             - packages/core/reports/stryker-incremental.json
       - store_artifacts:
           path: packages/core/reports/mutation
           destination: mutation
+      - persist_to_workspace:
+          root: .
+          paths:
+            - packages/core/reports/shards
+
+  mutation-score:
+    executor: node
+    steps:
+      - checkout
+      - attach_build
+      - run:
+          name: Mutation score of all containers together
+          command: node tooling/ci/mutation.mjs score
 
   secret-scan:
     executor: node
@@ -472,3 +488,5 @@ workflows:
           requires: [build]
       - latency
       - mutation
+      - mutation-score:
+          requires: [mutation]

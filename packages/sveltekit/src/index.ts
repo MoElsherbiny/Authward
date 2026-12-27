@@ -65,7 +65,8 @@ export function authHandle<O extends AuthOptions>(
   auth: Auth<O>,
   options: AuthHandleOptions = {},
 ): SvelteKitHandle {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   return async ({ event, resolve }) => {
     const next = resolve as (event: SvelteKitEvent) => Response | Promise<Response>
     if (options.building) return next(event)

@@ -69,7 +69,7 @@ function isName(kind) {
   return kind === K.Identifier || (kind >= K.FirstKeyword && kind <= K.LastKeyword)
 }
 
-const SVELTE_SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script>/gi
+const SVELTE_SCRIPT = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/gi
 
 /**
  * Finds Node-only imports and globals inside `<script>` blocks of a Svelte component while

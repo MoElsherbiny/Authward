@@ -69,10 +69,14 @@ async function diff({ plan, loaded, output, shown, io }: Job): Promise<number> {
     io.out('Nothing changed since the last file.')
     return 0
   }
-  if (existsSync(output))
-    throw new CliError(`${shown} exists. Pass --output with the name of a new migration.`)
   await mkdir(dirname(output), { recursive: true })
-  await writeFile(output, `${statements.join('\n\n')}\n`)
+  try {
+    // "wx" fails if the file exists, even one that appeared a moment ago.
+    await writeFile(output, `${statements.join('\n\n')}\n`, { flag: 'wx' })
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error
+    throw new CliError(`${shown} exists. Pass --output with the name of a new migration.`)
+  }
   await writeSnapshot(snapshot, loaded)
   io.out(`Wrote ${shown} with ${statements.length} changes.`)
   return 0

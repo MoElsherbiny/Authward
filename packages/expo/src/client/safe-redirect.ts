@@ -12,8 +12,15 @@ export function parseUrl(url: string): URL | null {
   }
 }
 
+/** Without its trailing slashes. A loop, as `/\/+$/` takes quadratic time on long runs. */
+function trimSlashes(value: string): string {
+  let end = value.length
+  while (value[end - 1] === '/') end--
+  return value.slice(0, end)
+}
+
 export function normalizeBasePath(path: string | undefined): string {
-  const trimmed = (path ?? '/api/auth').replace(/\/+$/, '')
+  const trimmed = trimSlashes(path ?? '/api/auth')
   if (trimmed === '') return ''
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`
 }

@@ -62,6 +62,21 @@ function copyRepository(to) {
   }
 }
 
+/**
+ * Takes this workspace's own patched versions of these out of the copy. Someone who installs an
+ * old peer never gets them, and the css-select 5 under TanStack Start 1.133 can't run on them.
+ */
+function dropOverrides(copy) {
+  const path = join(copy, 'pnpm-workspace.yaml')
+  let text = readFileSync(path, 'utf8')
+  for (const name of ['domutils@<=4.0.2', 'css-what@<8.1.0']) {
+    const line = text.split('\n').find((entry) => entry.startsWith(`  "${name}":`))
+    if (!line) throw new Error(`pnpm-workspace.yaml no longer overrides ${name}. Remove it here.`)
+    text = text.replace(`${line}\n`, '')
+  }
+  writeFileSync(path, text)
+}
+
 /** Sets a package's peers, and what has to move with them, to their lowest versions. */
 function pinFloors(copy, { folder, name, peers }) {
   const path = join(copy, 'packages', folder, 'package.json')
@@ -94,6 +109,7 @@ function runPass(items) {
 
 try {
   copyRepository(copy)
+  dropOverrides(copy)
   const alone = chosen.filter(({ folder }) => folder === COMPARED_WITH)
   runPass(chosen.filter((item) => !alone.includes(item)))
   runPass(alone)

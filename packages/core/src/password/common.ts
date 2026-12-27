@@ -9,7 +9,7 @@ function commonSet(): ReadonlySet<string> {
 
 /** The password without digits and symbols around it, so `Sunshine2026!` reads `sunshine`. */
 function core(lower: string): string {
-  return lower.replace(/^[^a-z]+/, '').replace(/[^a-z]+$/, '')
+  return /[a-z](?:.*[a-z])?/s.exec(lower)?.[0] ?? ''
 }
 
 /**

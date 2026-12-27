@@ -57,7 +57,7 @@ export function urlChecks(options: RawOptions, env: Env): Finding[] {
   if (typeof origins === 'function')
     return [...findings, info('trustedOrigins is worked out per request, so it is not checked.')]
   for (const origin of origins) {
-    const finding = originCheck(origin.replace('*', 'any'))
+    const finding = originCheck(origin.replaceAll('*', 'any'))
     if (finding) findings.push(finding)
   }
   return findings

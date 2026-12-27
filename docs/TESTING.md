@@ -142,7 +142,7 @@ What is covered, and what isn't:
 | -------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------- |
 | Coverage | 90% of lines, functions, branches and statements in `core`, `jwt`, `passkey` and `saml`; 80% in each other package | `vitest.config.ts`                    |
 | Latency  | Median `get-session` under 5 ms with a cookie and 2 ms without; sign-in under 60 ms                                | `packages/core/bench/latency.test.ts` |
-| Mutation | At least 75% of the changes Stryker makes must fail a test. Runs nightly                                           | `packages/core/stryker.config.json`   |
+| Mutation | At least 75% of the changes Stryker makes must fail a test. Runs nightly, split over containers                    | `packages/core/stryker.config.json`   |
 
 - **Coverage** needs a build first, because Angular and the shared suites are measured from their built
   files. Without the databases above, Kysely and MongoDB fall below their floor, so don't be alarmed by

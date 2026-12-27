@@ -46,6 +46,13 @@ function setOpen(parts: PanelElements, open: boolean): void {
   parts.toggle.setAttribute('aria-label', `${open ? 'Close' : 'Open'} Authward devtools`)
 }
 
+/** Without its trailing slashes. A loop, as `/\/+$/` takes quadratic time on long runs. */
+function trimSlashes(value: string): string {
+  let end = value.length
+  while (value[end - 1] === '/') end--
+  return value.slice(0, end)
+}
+
 /**
  * Adds a small panel to the page that shows the signed-in user's session, the Authward
  * cookies scripts can read, the active plugins and recent security events. It reads them
@@ -59,8 +66,8 @@ function setOpen(parts: PanelElements, open: boolean): void {
  */
 export function mountDevtools(options: PanelOptions = {}): DevtoolsPanel {
   const fetcher = options.fetch ?? globalThis.fetch.bind(globalThis)
-  const baseURL = (options.baseURL ?? '').replace(/\/+$/, '')
-  const basePath = (options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  const baseURL = trimSlashes(options.baseURL ?? '')
+  const basePath = trimSlashes(options.basePath ?? '/api/auth')
   const url = `${baseURL}${basePath}/devtools/state`
   const parts = buildPanel(options.side ?? 'right')
   ;(options.target ?? document.body).append(parts.host)

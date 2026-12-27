@@ -85,6 +85,11 @@ describe('findNodeOnly', () => {
 })
 
 describe('findNodeOnlyInSvelte', () => {
+  it('reads a script whose end tag has a space, as browsers do', () => {
+    const source = "<script>\nimport { readFileSync } from 'node:fs'\n</script >\n<p>Hi</p>"
+    expect(findNodeOnlyInSvelte(source)).toEqual([{ line: 2, what: 'import "node:fs"' }])
+  })
+
   it('scans script blocks with accurate line numbers and ignores markup prose', () => {
     // Arrange
     const source = [
