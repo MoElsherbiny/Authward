@@ -1,6 +1,6 @@
 {
   "name": "@authward/devtools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "See the current session, cookies, plugins and recent security events in development, in a small browser panel.",
   "keywords": [
     "authward",

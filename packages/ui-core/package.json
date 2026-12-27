@@ -1,6 +1,6 @@
 {
   "name": "@authward/ui-core",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Headless, framework-free state machines for every Authward sign-in and account flow.",
   "keywords": [
     "authward",

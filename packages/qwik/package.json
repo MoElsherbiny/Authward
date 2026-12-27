@@ -1,6 +1,6 @@
 {
   "name": "@authward/qwik",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Qwik City integration: an endpoint, a plugin that shares the session, and cookies for actions.",
   "keywords": [
     "authward",

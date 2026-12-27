@@ -1,5 +1,13 @@
 # @authward/saml
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [ec55d4f]
+  - @authward/core@1.0.1
+  - @authward/plugins@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

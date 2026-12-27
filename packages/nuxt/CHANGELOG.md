@@ -1,5 +1,14 @@
 # @authward/nuxt
 
+## 1.0.1
+
+### Patch Changes
+
+- ec55d4f: Trimming a base path, a slug or a password takes linear time, however long the value is.
+- Updated dependencies [ec55d4f]
+  - @authward/core@1.0.1
+  - @authward/node@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

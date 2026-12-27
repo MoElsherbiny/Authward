@@ -1,5 +1,14 @@
 # @authward/koa
 
+## 1.0.1
+
+### Patch Changes
+
+- ec55d4f: Sign-in no longer drops cookies that earlier middleware set when the app runs Koa 2.0 on a recent Node.js version.
+- Updated dependencies [ec55d4f]
+  - @authward/core@1.0.1
+  - @authward/node@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

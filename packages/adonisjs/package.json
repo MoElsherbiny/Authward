@@ -1,6 +1,6 @@
 {
   "name": "@authward/adonisjs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "AdonisJS integration: a route handler, a session middleware and a route guard.",
   "keywords": [
     "authward",

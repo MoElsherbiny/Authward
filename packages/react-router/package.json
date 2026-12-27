@@ -1,6 +1,6 @@
 {
   "name": "@authward/react-router",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React Router 7 and Remix integration: a resource route, session reads, a redirect guard and action cookies.",
   "keywords": [
     "authward",

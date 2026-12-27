@@ -1,6 +1,6 @@
 {
   "name": "@authward/solid-start",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SolidStart integration: API route handlers, session reads and cookies for server functions.",
   "keywords": [
     "authward",

@@ -1,6 +1,6 @@
 {
   "name": "@authward/mongodb",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "MongoDB adapter for Authward, using the official MongoDB driver.",
   "keywords": [
     "authward",

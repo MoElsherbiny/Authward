@@ -1,5 +1,15 @@
 # @authward/cli
 
+## 1.0.1
+
+### Patch Changes
+
+- d263534: `init` and `generate` check a file and use it through one open handle, so they never change or overwrite a file that is swapped or created while they run.
+- Updated dependencies [ec55d4f]
+  - @authward/core@1.0.1
+  - @authward/kysely@1.0.1
+  - @authward/prisma@1.0.1
+
 ## 1.0.0
 
 ### Major Changes
