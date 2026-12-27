@@ -36,8 +36,8 @@ describe('old password checks', () => {
     const strict = legacyPasswords({ maxBcryptCost: 4 })
     const hash = costly(5)
 
-    // Act
-    const started = performance.now()
+    // Act. CPU time, as a busy machine also makes the test wait for its turn.
+    const started = process.cpuUsage()
     const results = [
       await strict.verify({ hash, password: 'x' }),
       await verifyBcrypt(costly(15), 'x'),
@@ -45,7 +45,7 @@ describe('old password checks', () => {
 
     // Assert
     expect(results).toEqual([false, false])
-    expect(performance.now() - started).toBeLessThan(1000)
+    expect(process.cpuUsage(started).user / 1000).toBeLessThan(1000)
     expect(() => legacyPasswords({ maxBcryptCost: 31 })).toThrow(/maxBcryptCost/)
   })
 
