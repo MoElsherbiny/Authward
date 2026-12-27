@@ -3,7 +3,7 @@ import { floorOf, releaseLine } from '../ci/peers.mjs'
 import { renderCompatibility } from './compatibility.mjs'
 import { extract } from './extract.mjs'
 import { clientMethod, endpointDoc } from './index.mjs'
-import { renderEndpoints, renderEvents } from './render.mjs'
+import { code, renderEndpoints, renderEvents } from './render.mjs'
 import { commentOf, firstParagraph } from './source.mjs'
 
 function sourceOf(text, file = 'packages/plugins/src/x.ts') {
@@ -131,6 +131,14 @@ describe('extract', () => {
 })
 
 describe('render', () => {
+  it('escapes pipes and leaves backslashes as they are, as GitHub renders them', () => {
+    expect(code('a | b')).toBe('`a \\| b`')
+    expect(code('p\\q')).toBe('`p\\q`')
+    expect(code('it`s')).toBe("`it's`")
+    const events = renderEvents([{ type: 'a.b', pkg: 'p' }], { 'a.b': 'x | y\n\\* z' })
+    expect(events).toContain('x \\| y \\* z')
+  })
+
   it('shows auth.api for a server-only route and the client call otherwise', () => {
     // Arrange
     const endpoints = [

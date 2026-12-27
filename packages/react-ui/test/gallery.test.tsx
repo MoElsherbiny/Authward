@@ -29,12 +29,12 @@ afterEach(() => {
  */
 function markup(container: HTMLElement): string {
   const ids = new Map<string, string>()
-  return container.innerHTML
-    .replace(/<style[^>]*>[\s\S]*?<\/style>/g, '')
-    .replace(/_r_[0-9a-z]+_/g, (id) => {
-      if (!ids.has(id)) ids.set(id, `ag-${ids.size + 1}`)
-      return ids.get(id) ?? id
-    })
+  const copy = container.cloneNode(true) as HTMLElement
+  for (const style of copy.querySelectorAll('style')) style.remove()
+  return copy.innerHTML.replace(/_r_[0-9a-z]+_/g, (id) => {
+    if (!ids.has(id)) ids.set(id, `ag-${ids.size + 1}`)
+    return ids.get(id) ?? id
+  })
 }
 
 // React 18, which peer-floors.mjs tests, writes the same attributes in another order.

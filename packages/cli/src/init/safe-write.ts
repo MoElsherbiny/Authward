@@ -1,7 +1,8 @@
-import { lstatSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs'
+import { lstatSync, mkdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { isInside } from '../commands/ui-files'
 import { CliError } from '../io'
+import { readPlainFile } from '../plain-file'
 
 function isLink(path: string): boolean {
   try {
@@ -72,16 +73,9 @@ export function undoNewFile(cwd: string, relativePath: string, text: string): ()
   const created = lstatSync(path)
   return () => {
     assertSafePath(cwd, path)
-    const current = lstatSync(path, { throwIfNoEntry: false })
-    if (
-      !current?.isFile() ||
-      current.nlink !== 1 ||
-      current.dev !== created.dev ||
-      current.ino !== created.ino ||
-      current.ctimeMs !== created.ctimeMs ||
-      current.size !== created.size
-    )
-      return
-    if (readFileSync(path, 'utf8') === text) unlinkSync(path)
+    const current = readPlainFile(path)
+    if (current.kind !== 'file' || current.text !== text) return
+    const { dev, ino, ctimeMs } = current.stat
+    if (dev === created.dev && ino === created.ino && ctimeMs === created.ctimeMs) unlinkSync(path)
   }
 }

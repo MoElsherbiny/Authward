@@ -1,6 +1,7 @@
-import { existsSync, lstatSync, readFileSync, writeFileSync } from 'node:fs'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { isGitIgnored } from '../git-ignore'
+import { appendToPlainFile, codeOf, readPlainFile } from '../plain-file'
 import type { Framework } from './options'
 import type { SecretResult } from './steps'
 
@@ -11,12 +12,14 @@ export function envFileFor(framework: Framework): string {
   return '.env'
 }
 
-function unsafeFile(path: string): boolean {
+/** Makes a new env file that only its owner can read. False if one appeared a moment ago. */
+function createEnvFile(path: string, text: string): boolean {
   try {
-    const stat = lstatSync(path)
-    return !stat.isFile() || stat.nlink !== 1
-  } catch {
-    return false
+    writeFileSync(path, text, { flag: 'wx', mode: 0o600 })
+    return true
+  } catch (error) {
+    if (codeOf(error) === 'EEXIST') return false
+    throw error
   }
 }
 
@@ -26,11 +29,14 @@ function unsafeFile(path: string): boolean {
  */
 export function writeSecret(cwd: string, file: string, secret: string): SecretResult {
   const path = join(cwd, file)
-  if (!isGitIgnored(cwd, file) || unsafeFile(path)) return { kind: 'skipped', file }
-  const current = existsSync(path) ? readFileSync(path, 'utf8') : ''
+  if (!isGitIgnored(cwd, file)) return { kind: 'skipped', file }
+  const found = readPlainFile(path)
+  if (found.kind === 'unsafe') return { kind: 'skipped', file }
+  const current = found.kind === 'file' ? found.text : ''
   if (/^\s*AUTH_SECRET\s*=/m.test(current)) return { kind: 'present', file }
   const gap = current === '' || current.endsWith('\n') ? '' : '\n'
-  // 0o600: only the owner can read a new env file.
-  writeFileSync(path, `${gap}AUTH_SECRET=${secret}\n`, { flag: 'a', mode: 0o600 })
-  return { kind: 'written', file }
+  const line = `${gap}AUTH_SECRET=${secret}\n`
+  const written =
+    found.kind === 'file' ? appendToPlainFile(path, current, line) : createEnvFile(path, line)
+  return { kind: written ? 'written' : 'skipped', file }
 }

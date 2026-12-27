@@ -3,6 +3,7 @@
 // Nothing here publishes: a JSR release is a separate, deliberate step.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { readIfThere } from '../reference/read-if-there.mjs'
 import { jsrConfig, sameJson } from './config.mjs'
 
 // test-utils is public on npm but excluded from JSR due to its optional Vitest test-runner peer;
@@ -28,8 +29,8 @@ for (const name of readdirSync('packages')) {
   const config = jsrConfig(pkg, (path) => existsSync(join(dir, path)))
   if (!config) continue
   count++
-  const current = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
-  if (current && sameJson(current, config)) continue
+  const current = readIfThere(file)
+  if (current && sameJson(JSON.parse(current), config)) continue
   if (check) stale.push(file)
   else writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`)
 }

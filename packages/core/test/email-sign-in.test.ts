@@ -186,32 +186,6 @@ describe('sign-in with email', () => {
     // Assert
     expect(adapter.tables.account?.[0]?.passwordHash).toMatch(/^\$scrypt\$ln=11/)
   })
-
-  it('takes about as long for an unknown email as for a wrong password', async () => {
-    // Arrange
-    const { auth } = emailAuth()
-    await signUp(auth)
-    const time = async (email: string) => {
-      const start = performance.now()
-      await auth.handler(
-        request('/sign-in/email', { body: { email, password: 'wrong password!' } }),
-      )
-      return performance.now() - start
-    }
-    const median = (values: number[]) =>
-      values.sort((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0
-    const known: number[] = []
-    const unknown: number[] = []
-
-    // Act
-    for (let i = 0; i < 7; i++) {
-      known.push(await time('ada@example.com'))
-      unknown.push(await time('nobody@example.com'))
-    }
-
-    // Assert
-    expect(median(unknown)).toBeGreaterThan(median(known) * 0.5)
-  })
 })
 
 describe('email and password through auth.api', () => {

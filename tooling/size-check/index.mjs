@@ -4,7 +4,8 @@ import { gzipSync } from 'node:zlib'
 
 // Static `from './x.js'`, bare `import './x.js'` and dynamic `import('./x.js')`. Built
 // chunks always name the `.js` file (or a `.svelte` component), which also skips `'./auth'` in a doc comment.
-const RELATIVE_IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*)(['"])(\.{1,2}\/[^'"]+\.(?:m?js|svelte))\1/g
+const RELATIVE_IMPORT =
+  /(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)(['"])(\.{1,2}\/[^'"]+\.(?:m?js|svelte))\1/g
 
 const toPosix = (file) => file.replaceAll('\\', '/')
 

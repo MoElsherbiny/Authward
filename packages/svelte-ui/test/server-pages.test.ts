@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { type AuthPageName, authPageNames, resolveAuthPage } from '@authward/ui-core'
+import { Window } from 'happy-dom'
 import type { Component } from 'svelte'
 import { render } from 'svelte/server'
 import { afterEach, describe, expect, it } from 'vitest'
@@ -41,13 +42,16 @@ afterEach(() => {
   requests.length = 0
 })
 
-const text = (html: string): string =>
-  html
-    .replace(/<style.*?<\/style>/gs, '')
-    .replace(/<!--.*?-->/gs, '')
-    .replace(/<[^>]+>/g, '\n')
+/** The HTML as elements, without the styles. */
+function parse(html: string) {
+  const { body } = new Window().document
+  body.innerHTML = html
+  for (const style of body.querySelectorAll('style')) style.remove()
+  return body
+}
+const text = (html: string): string => parse(html).textContent
 const headings = (html: string): string[] =>
-  [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/gs)].map(([, title]) => text(title ?? '').trim())
+  [...parse(html).querySelectorAll('h2')].map((title) => title.textContent.trim())
 
 /** The first HTML of a hosted page, before any script runs. */
 function page(address: string, props: Record<string, unknown> = {}): string {

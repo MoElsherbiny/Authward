@@ -49,8 +49,8 @@ function assertMainLandmark(html: string): void {
 function assertNoEmptyTableHeaders(html: string): void {
   const headers = [...html.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)]
   for (const [, inner] of headers) {
-    const text = (inner ?? '').replace(/<[^>]+>/g, '').trim()
-    expect(text.length).toBeGreaterThan(0)
+    // Something other than a space, outside any tag.
+    expect(`>${inner}<`).toMatch(/>[^<>]*[^<>\s][^<>]*</)
   }
 }
 

@@ -1,5 +1,6 @@
-import { existsSync, lstatSync, readFileSync } from 'node:fs'
+import { existsSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { readPlainFile } from './plain-file'
 
 /** One .gitignore line, ready to test paths relative to the file it came from. */
 interface Rule {
@@ -59,9 +60,8 @@ function folderIgnored(gitignore: string, folder: string): boolean {
 
 /** Reads a .gitignore. Git doesn't follow a linked one, so this doesn't either. */
 function readRules(folder: string): string {
-  const path = join(folder, '.gitignore')
-  const stat = lstatSync(path, { throwIfNoEntry: false })
-  return stat?.isFile() && stat.nlink === 1 ? readFileSync(path, 'utf8') : ''
+  const file = readPlainFile(join(folder, '.gitignore'))
+  return file.kind === 'file' ? file.text : ''
 }
 
 /** The folders from the repository root down to `cwd`, or only `cwd` outside a repository. */
