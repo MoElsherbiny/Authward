@@ -94,7 +94,8 @@ export function sessionMiddleware<O extends AuthOptions, C>(
   auth: Auth<O>,
   sessionContext: C,
 ): (args: MiddlewareArgs<C>, next: () => Promise<Response>) => Promise<Response> {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   return async ({ request, context }, next) => {
     const { pathname } = new URL(request.url)
     if (pathname === basePath || pathname.startsWith(`${basePath}/`)) return next()

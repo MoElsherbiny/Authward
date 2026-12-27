@@ -73,7 +73,8 @@ export function authMiddleware<O extends AuthOptions>(
   auth: Auth<O>,
   options: AuthMiddlewareOptions = {},
 ): AstroMiddleware {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   return async (context, next) => {
     const path = context.url.pathname
     const skip =

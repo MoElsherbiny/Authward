@@ -76,7 +76,8 @@ export function authContext<O extends AuthOptions>(
 ): <R extends { response: Response }>(
   args: MiddlewareArgs<R>,
 ) => Promise<R & { context: AuthContextValues<O> }> {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   const run = async <R extends { response: Response }>({ request, next }: MiddlewareArgs<R>) => {
     if (underBase(new URL(request.url).pathname, basePath)) return next({ context: {} })
     const { data, cookies } = await readSession<O>(auth, request.headers)

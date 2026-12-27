@@ -43,7 +43,12 @@ export type JwtPluginEndpoints<O extends JwtOptions> = JwtEndpoints &
 
 type Schema = Record<string, Partial<ModelDefinition>>
 
-const normalizeResource = (value: string): string => value.replace(/\/+$/, '')
+/** Without its trailing slashes. A loop, as `/\/+$/` takes quadratic time on long runs. */
+function normalizeResource(value: string): string {
+  let end = value.length
+  while (value[end - 1] === '/') end--
+  return value.slice(0, end)
+}
 
 function checkAudienceResources(
   audience: string | readonly string[] | undefined,

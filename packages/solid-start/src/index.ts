@@ -89,7 +89,8 @@ export interface AuthMiddleware {
  * export default createMiddleware(authMiddleware(auth))
  */
 export function authMiddleware<O extends AuthOptions>(auth: Auth<O>): AuthMiddleware {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   const pending = new WeakMap<Request, readonly string[]>()
   return {
     async onRequest(event) {

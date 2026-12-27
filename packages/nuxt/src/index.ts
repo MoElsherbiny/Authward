@@ -78,7 +78,8 @@ export function nuxtHandler<O extends AuthOptions>(
 export function authContext<O extends AuthOptions>(
   auth: Auth<O>,
 ): (event: NuxtEvent, next?: () => unknown) => Promise<unknown> {
-  const basePath = (auth.options.basePath ?? '/api/auth').replace(/\/+$/, '')
+  // Core refuses any other path that ends in a slash.
+  const basePath = auth.options.basePath === '/' ? '' : (auth.options.basePath ?? '/api/auth')
   return async (event, next) => {
     const path = pathOf(event)
     if (path === basePath || path.startsWith(`${basePath}/`)) return undefined

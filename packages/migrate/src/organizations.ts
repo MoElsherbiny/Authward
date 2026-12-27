@@ -13,7 +13,7 @@ function slugOf({ slug, name, id }: ImportedOrganization): string {
       .normalize('NFKD')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '')
+      .replace(/^-|-$/g, '')
       .slice(0, 44)
       .replace(/-$/, '')
   const usable = [slug ?? '', name, id].map(clean).find((value) => value.length >= 2)

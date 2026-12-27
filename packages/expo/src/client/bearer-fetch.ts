@@ -23,7 +23,7 @@ export interface BearerFetchOptions {
 }
 
 /** Routes that can start a session, where the token store is checked first. */
-const STARTS_SESSION = /\/(sign-in|sign-up)\/|\/expo\/exchange$/
+const STARTS_SESSION = /\/(?:(?:sign-in|sign-up)\/|expo\/exchange$)/
 
 async function sessionGone(response: Response, path: string): Promise<boolean> {
   if (!response.ok) return false
