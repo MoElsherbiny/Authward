@@ -1,6 +1,6 @@
 {
   "name": "@authward/react-ui",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ready-made, accessible React sign-in, account and organization screens for Authward, with themes, dark mode and right-to-left support.",
   "keywords": [
     "authward",

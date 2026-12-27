@@ -1,6 +1,6 @@
 {
   "name": "@authward/migrate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Move users to Authward from Better Auth, Auth.js, Clerk, Supabase, Firebase or Auth0, keeping their passwords.",
   "keywords": [
     "authward",

@@ -1,6 +1,6 @@
 {
   "name": "@authward/expo",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "React Native and Expo: tokens in secure storage, system-browser sign-in with PKCE, passkeys, biometric unlock and foreground refresh.",
   "keywords": [
     "authward",

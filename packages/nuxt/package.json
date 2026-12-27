@@ -1,6 +1,6 @@
 {
   "name": "@authward/nuxt",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Nuxt and Nitro integration: a server route handler, the session in server routes, and cookies for server code.",
   "keywords": [
     "authward",

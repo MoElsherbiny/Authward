@@ -1,6 +1,6 @@
 {
   "name": "@authward/drizzle",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Drizzle ORM adapter for Authward: PostgreSQL, MySQL, SQLite and Cloudflare D1.",
   "keywords": [
     "authward",

@@ -1,6 +1,6 @@
 {
   "name": "@authward/nestjs",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "NestJS module that serves Authward routes and guards controllers.",
   "keywords": [
     "authward",

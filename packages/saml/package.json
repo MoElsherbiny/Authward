@@ -1,6 +1,6 @@
 {
   "name": "@authward/saml",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "SAML 2.0 single sign-on for Authward, built on node-saml.",
   "keywords": [
     "authward",

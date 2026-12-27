@@ -1,6 +1,6 @@
 {
   "name": "@authward/stripe",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Subscriptions with Stripe for users and organizations: checkout, billing portal, trials, seats and entitlements.",
   "keywords": [
     "authward",

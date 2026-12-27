@@ -1,5 +1,11 @@
 # @authward/ui-core
 
+## 1.0.1
+
+### Patch Changes
+
+- @authward/client@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

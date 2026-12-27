@@ -1,6 +1,6 @@
 {
   "name": "@authward/test-utils",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Conformance suites for Authward adapters and integrations, and helpers to test apps that use Authward.",
   "license": "MIT",
   "type": "module",
