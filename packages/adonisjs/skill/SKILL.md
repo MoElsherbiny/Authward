@@ -14,6 +14,10 @@ You need Node.js 22.18 or later and AdonisJS 6 (6.2 or later) or 7. The [compati
 page](https://github.com/MoElsherbiny/Authward/blob/main/docs/reference/compatibility.md) lists
 the tested versions.
 
+AdonisJS 7 needs Node.js 24. On Node.js 22 you get AdonisJS 6, which has [open security
+advisories](https://github.com/advisories/GHSA-6qvv-pj99-48qm) that are fixed only in version 7, so
+use Node.js 24 where you can.
+
 ```bash
 pnpm add @authward/adonisjs @authward/core
 # or
