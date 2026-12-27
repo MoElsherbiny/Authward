@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import { evidenceProblems, listSourceFiles } from './evidence.mjs'
 import { collect, gaps, render } from './index.mjs'
 import { markdownFiles } from './markdown-files.mjs'
+import { readIfThere } from './read-if-there.mjs'
 import { findSampleProblems } from './samples.mjs'
 
 const root = process.cwd()
@@ -15,7 +16,7 @@ const missing = gaps(reference, readFileSync(join(root, 'docs/reference/errors.m
 const stale = []
 for (const [path, text] of Object.entries(render(reference))) {
   const file = join(root, path)
-  if (existsSync(file) && readFileSync(file, 'utf8') === text) continue
+  if (readIfThere(file) === text) continue
   if (check) stale.push(path)
   else writeFileSync(file, text)
 }
