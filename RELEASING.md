@@ -138,7 +138,10 @@ adding a brand-new `@authward/*` package (or bootstrapping a new scope):
 3. Run `node tooling/release/bootstrap.mjs --trust`. It lets `release.yml` publish every
    `@authward/*` package. Then run `npm logout`, and disable token-based publishing on npmjs.com so
    releases authenticate solely via GitHub OIDC.
-4. **JSR status:** npm is the live registry (including on Deno via `npm:@authward/*` specifiers).
+4. After the first real release, preview `node tooling/release/retire.mjs`, then run it with `--run`.
+   It deprecates the empty `0.0.0-bootstrap.0` and `0.0.0-stage` versions, which npm makes when a
+   new package is staged, and removes the `bootstrap` tag.
+5. **JSR status:** npm is the live registry (including on Deno via `npm:@authward/*` specifiers).
    The `packages/*/jsr.json` manifests (kept in sync by `pnpm jsr:sync`) are prepared ahead of a
    future JSR release; JSR publishing requires adding explicit source extensions / import maps and
    a dedicated maintainer-approved CI workflow — never publish to JSR manually from a workstation.
