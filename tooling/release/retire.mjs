@@ -42,13 +42,19 @@ export function runUntilFailure(commands, run) {
   return failed === -1 ? commands.length : failed
 }
 
-async function readRegistry(name) {
-  const response = await fetch(`https://registry.npmjs.org/${name.replace('/', '%2f')}`, {
+async function readNpm(path) {
+  const response = await fetch(`https://registry.npmjs.org/${path}`, {
     headers: { 'cache-control': 'no-cache' },
   })
-  if (response.status === 404) return undefined
-  if (!response.ok) throw new Error(`npm answered ${response.status} for ${name}.`)
+  if (!response.ok) throw new Error(`npm answered ${response.status} for ${path}.`)
   return response.json()
+}
+
+/** What npm has for every package of the scope and the reserved name, by name. */
+async function readPackages() {
+  const names = [...Object.keys(await readNpm('-/org/authward/package')), 'authward']
+  const found = await Promise.all(names.map((name) => readNpm(encodeURIComponent(name))))
+  return new Map(names.map((name, index) => [name, found[index]]))
 }
 
 const shown = (args) => `npm ${args.map((arg) => (arg.includes(' ') ? `"${arg}"` : arg)).join(' ')}`
@@ -60,10 +66,8 @@ function runNpm(args) {
 }
 
 async function main() {
-  const manifests = collectBootstrapManifests()
-  const found = await Promise.all(manifests.map(({ name }) => readRegistry(name)))
-  const byName = new Map(manifests.map(({ name }, index) => [name, found[index]]))
-  const commands = retireCommands(manifests, (name) => byName.get(name))
+  const packages = await readPackages()
+  const commands = retireCommands(collectBootstrapManifests(), (name) => packages.get(name))
   process.stdout.write(`${commands.length} commands left. npm may ask you to approve each one.\n`)
   if (!process.argv.includes('--run')) {
     for (const args of commands) process.stdout.write(`${shown(args)}\n`)
