@@ -75,7 +75,9 @@ describe('bearerFetch security hardening (High #6)', () => {
     await send('https://api.example/api/auth/redirect')
 
     expect(calls[0]?.redirect).toBe('manual')
-    const crossOriginCall = calls.find((call) => call.url.startsWith('https://evil.example'))
+    const crossOriginCall = calls.find(
+      (call) => new URL(call.url).origin === 'https://evil.example',
+    )
     if (crossOriginCall) {
       expect(crossOriginCall.headers.get('x-authward-state')).toBeNull()
       expect(crossOriginCall.headers.get('x-authward-client')).toBeNull()

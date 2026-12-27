@@ -4,6 +4,16 @@ import type { FakeClient, Kit } from './kit'
 
 const IDS = ['id', 'for', 'aria-labelledby', 'aria-describedby', 'aria-controls']
 
+/** A copy of the element without comments. Frameworks need the ones in the page to update it. */
+function withoutComments(element: Element): Element {
+  const copy = element.cloneNode(true) as Element
+  const walker = document.createTreeWalker(copy, NodeFilter.SHOW_COMMENT)
+  const comments: Node[] = []
+  while (walker.nextNode()) comments.push(walker.currentNode)
+  for (const comment of comments) comment.parentNode?.removeChild(comment)
+  return copy
+}
+
 /** The screen's markup with generated ids replaced, so two frameworks can be compared. */
 export function shape(container: Element): string {
   const root = container.querySelector('.ag-root')
@@ -29,7 +39,7 @@ export function shape(container: Element): string {
       element.setAttribute(key, value)
     }
   }
-  return root.outerHTML.replace(/<!--.*?-->/g, '')
+  return withoutComments(root).outerHTML
 }
 
 /** Holds a kit's markup to React's for every case, in English and Arabic. */

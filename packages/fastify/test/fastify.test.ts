@@ -130,7 +130,7 @@ describe('@authward/fastify', () => {
   it('leaves the content-type parsers and errors of the rest of the app alone', async () => {
     const app = Fastify()
     await app.register(authwardFastify, { auth: makeServer() })
-    app.post('/json', async (request) => request.body)
+    app.post('/json', async (request) => ({ received: request.body }))
     app.post('/fail', async () => {
       throw new Error('app error')
     })
@@ -144,7 +144,7 @@ describe('@authward/fastify', () => {
     })
     const fail = await app.inject({ method: 'POST', url: '/fail' })
 
-    expect(json.json()).toEqual({ a: 1 })
+    expect(json.json()).toEqual({ received: { a: 1 } })
     expect(form.statusCode).toBe(415)
     expect(fail.json().message).toBe('app error')
     await app.close()

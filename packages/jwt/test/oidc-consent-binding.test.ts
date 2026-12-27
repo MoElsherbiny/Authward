@@ -36,16 +36,9 @@ describe('oidc provider: what consent covers', () => {
     expect(none.location).toMatch(/^\/consent/)
     // Both rows can carry the same millisecond, so their order says nothing.
     expect(list).toMatchObject({
-      consents: [
-        {
-          clientId: id,
-          verified: true,
-          resources: expect.toSatisfy(
-            (all: string[]) => all.length === 2 && all.includes(NOTES) && all.includes(BILLING),
-          ),
-        },
-      ],
+      consents: [{ clientId: id, verified: true }],
     })
+    expect(list.consents[0].resources.toSorted()).toEqual([BILLING, NOTES])
   })
 
   it('always asks for a public app on the device, whatever was agreed before', async () => {

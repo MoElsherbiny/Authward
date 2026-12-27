@@ -2,6 +2,7 @@ import * as ReactUI from '@authward/react-ui'
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
+import { shape as sharedShape } from '../../../tooling/ui-tests/parity'
 import { ui } from './lib'
 import { fakeClient, render } from './render'
 
@@ -34,7 +35,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** The screen's markup with generated ids replaced, so two frameworks can be compared. */
+/** The shared shape, without what only Angular adds. */
 function shape(container: Element): string {
   const root = container.querySelector('.ag-root')
   if (!root) throw new Error('no root')
@@ -49,28 +50,7 @@ function shape(container: Element): string {
     element.removeAttribute('agbutton')
     element.removeAttribute('agform')
   }
-  const ids = new Map<string, string>()
-  const name = (value: string): string =>
-    value
-      .split(' ')
-      .map((id) => {
-        if (!ids.has(id)) ids.set(id, `id${ids.size}`)
-        return ids.get(id)
-      })
-      .join(' ')
-  for (const element of [root, ...root.querySelectorAll('*')]) {
-    for (const attr of ['id', 'for', 'aria-labelledby', 'aria-describedby', 'aria-controls']) {
-      const value = element.getAttribute(attr)
-      if (value) element.setAttribute(attr, name(value))
-    }
-    // Attribute order is not meaningful, so compare them sorted.
-    const attrs = [...element.attributes].map((item) => [item.name, item.value] as const)
-    for (const [key] of attrs) element.removeAttribute(key)
-    for (const [key, value] of attrs.sort(([a], [b]) => a.localeCompare(b))) {
-      element.setAttribute(key, value)
-    }
-  }
-  return root.outerHTML.replace(/<!--.*?-->/g, '')
+  return sharedShape(container)
 }
 
 async function reactShape(node: ReturnType<typeof createElement>): Promise<string> {
