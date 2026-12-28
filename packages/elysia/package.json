@@ -59,7 +59,7 @@
     "@authward/tsconfig": "workspace:*",
     "@sinclair/typebox": "0.34.52",
     "elysia": "^1.4.34",
-    "exact-mirror": "0.2.9",
+    "exact-mirror": "1.2.8",
     "file-type": "22.4.0",
     "openapi-types": "13.1.1"
   }
