@@ -64,7 +64,7 @@
     "@authward/tsconfig": "workspace:*",
     "@solidjs/router": "^0.16.0",
     "@solidjs/start": "^2.2.5",
-    "solid-js": "^1.9.15",
+    "solid-js": "^2.0.6",
     "vite": "^8.4.4"
   }
 }
