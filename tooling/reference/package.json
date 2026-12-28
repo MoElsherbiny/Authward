@@ -22,6 +22,6 @@
     "@authward/plugins": "workspace:*",
     "@authward/saml": "workspace:*",
     "@authward/stripe": "workspace:*",
-    "@tanstack/react-router": "^1.171.0"
+    "@tanstack/react-router": "^1.172.1"
   }
 }

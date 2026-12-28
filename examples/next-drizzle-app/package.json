@@ -18,7 +18,7 @@
     "@authward/drizzle": "workspace:*",
     "@authward/next": "workspace:*",
     "@authward/plugins": "workspace:*",
-    "@libsql/client": "0.17.4",
+    "@libsql/client": "0.18.0",
     "drizzle-orm": "0.45.4",
     "next": "^16.5.3",
     "react": "^19",
