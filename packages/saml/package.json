@@ -55,7 +55,7 @@
   },
   "dependencies": {
     "@node-saml/node-saml": "^5.2.0",
-    "@xmldom/xmldom": "^0.8.15",
+    "@xmldom/xmldom": "^0.9.12",
     "zod": "^4.6.7"
   },
   "peerDependencies": {

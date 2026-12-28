@@ -58,6 +58,6 @@
     "@authward/memory": "workspace:*",
     "@authward/test-utils": "workspace:*",
     "@authward/tsconfig": "workspace:*",
-    "hono": "^5.0.3"
+    "hono": "^5.0.5"
   }
 }
